@@ -60,6 +60,8 @@ ul.rs{margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:.8rem}
 .top h1{font-size:1.45rem;margin:0}
 .chip{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--wa);border:1px solid rgba(224,178,84,.55);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .maj{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;color:var(--mut);margin:0 0 8px}
+.maj .col{font-size:.72rem;margin-top:2px}.maj .col.actuelle{color:#7ad3a0}.maj .col.ancienne{color:#e0b254}.maj .col.périmée,.maj .col.inconnue{color:#ef8a80}
+.sm.wr{color:#e0b254}.sm.ko2{color:#ef8a80}
 .maj button{width:auto;margin:0;padding:4px 10px;font-size:.76rem;background:transparent;color:var(--ac);border:1px solid var(--line);border-radius:999px}
 .chips{display:flex;gap:6px;margin:0 0 2px}.chips button{flex:1;width:auto;margin:0;padding:8px 0;font-size:.8rem;font-weight:500;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:999px}.chips button.on{background:var(--card2);color:var(--tx);border-color:#3a4658}
 .jour{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 2px 2px}
@@ -167,7 +169,8 @@ function statutPari(b){var r=DATA.hist&&DATA.hist.res&&DATA.hist.res[b.mid];if(!
 
 /* ---------- vues ---------- */
 function nav(){var n=$("nav");n.innerHTML="";[["pronos","Pronostics"],["histo","Historique"],["paris","Paris"],["aide","Aide"]].forEach(function(t){var b=el("button",TAB===t[0]?"on":"",t[1]);b.onclick=function(){TAB=t[0];render()};n.appendChild(b)})}
-function majLigne(){var m=$("maj");m.innerHTML="";if(!DATA.loaded)return;m.appendChild(el("span","","Mis à jour il y a "+ago(DATA.loaded)));var b=el("button","","Actualiser");b.onclick=charger;m.appendChild(b)}
+function collecte(){var u=DATA.up&&DATA.up.upcoming||[],mx=0;u.forEach(function(p){if(p.st>mx)mx=p.st});if(!mx)return null;var F=DATA.up.fraich||{actuelle:43200000,limite:108000000},a=Date.now()-mx;return {age:a,n:a<=F.actuelle?"actuelle":(a<=F.limite?"ancienne":"périmée")}}
+function majLigne(){var m=$("maj");m.innerHTML="";if(!DATA.loaded)return;var tx=el("div","majtx");tx.appendChild(el("div","","Page actualisée il y a "+ago(DATA.loaded)));var co=collecte();tx.appendChild(el("div","col "+(co?co.n:"inconnue"),co?"Dernière collecte des cotes : il y a "+agePrecis(co.age)+(co.n==="actuelle"?"":(co.n==="ancienne"?" · anciennes":" · PÉRIMÉES")):"Collecte des cotes : date inconnue"));m.appendChild(tx);var b=el("button","","Actualiser");b.onclick=charger;m.appendChild(b)}
 function render(){nav();majLigne();var o=$("out");o.innerHTML="";
   if(DATA.err){var c=el("div","card");c.appendChild(el("h2","",DATA.err.code===401?"Code d’accès requis":"Impossible de joindre le relais"));
     c.appendChild(el("div","note",DATA.err.code===401?"Entre le code d’accès Pronos IA (un code distinct de celui de Foot Analyst, qui ne donne accès qu’à la lecture des pronostics). Il reste uniquement sur ton iPhone.":String(DATA.err.message)));
@@ -200,7 +203,7 @@ function vuePronos(o){
   if(!bons.length){o.appendChild(el("div","banner","Aucune proposition actuelle : les cotes des matchs ci-dessous ont plus de "+Math.round(DATA.up.fraich.limite/3600000)+" h. Elles seront renouvelées à la prochaine analyse du relais."))}
   var cur="";vus.forEach(function(p){var j=jourLabel(p.ko);if(j!==cur){cur=j;o.appendChild(el("div","jour",j))}o.appendChild(cartePronos(p))});
   if(bons.length&&!vus.length)o.appendChild(el("div","note","Aucun match à ce niveau parmi les "+bons.length+" analysés. Change le filtre ci-dessus."));
-  if(vieux.length){var d=el("details","card");d.appendChild(el("summary","","Avis non actualisés ("+vieux.length+") : cotes trop anciennes, pas des propositions"));vieux.forEach(function(p){d.appendChild(cartePronos(p))});o.appendChild(d)}}
+  if(vieux.length){var d=el("details","card");d.appendChild(el("summary","","Avis non actualisés ("+vieux.length+") : cotes de plus de 30 h : pas des propositions, mais enregistrés dans l’historique avec ce statut"));vieux.forEach(function(p){d.appendChild(cartePronos(p))});o.appendChild(d)}}
 
 function cartePronos(p){
   var c=el("div","card pc"),B=budget(),q=p.best[p.pick],cout=p.cout[p.pick],FR=fraich(p);
@@ -209,17 +212,18 @@ function cartePronos(p){
   c.appendChild(el("div","pick",pickLabel(p.pick,p.home,p.away)));
   var r=el("div","row");r.appendChild(el("span","badge "+p.niveau,"Fiabilité "+p.niveau));r.appendChild(el("span","",pr(p.p[p.pick],0)+" de probabilité"));c.appendChild(r);
   c.appendChild(tuilesCotes(p));
-  c.appendChild(kv(cout>=0?"Coût de la marge":"Espérance positive (à vérifier)",cout>=0?pr(cout,1)+" de la mise":"+"+pr(-cout,1)));
+  c.appendChild(kv("Écart estimé à la cote juste",(cout>=0?"− ":"+ ")+pr(Math.abs(cout),1)));
   c.appendChild(el("div","fr "+FR.n,FR.age==null?"Âge des cotes inconnu : ne pas considérer comme actuel.":"Cotes relevées il y a "+agePrecis(FR.age)+" · "+(FR.n==="actuelle"?"actuelles":(FR.n==="ancienne"?"anciennes : vérifie la cote chez le bookmaker":"PÉRIMÉES : avis non actualisé"))));
   var d=el("details");d.appendChild(el("summary","","Détails"));
   if(p.initial&&(p.initial.pick!==p.pick||NIVL[p.initial.nv]!==p.niveau))d.appendChild(el("div","note","Avis initial publié il y a "+ago(p.initial.t)+" : "+pickLabel(p.initial.pick,p.home,p.away)+" ("+NIVL[p.initial.nv]+"). C’est lui qui compte dans l’historique."));
   else if(p.initial)d.appendChild(el("div","rec ok","✓ Enregistré dans l’historique il y a "+ago(p.initial.t)+"."));
   else d.appendChild(el("div","rec","Pas encore enregistré dans l’historique : ce sera fait automatiquement."));
-  if(p.moinsCher!==p.pick){var m=p.best[p.moinsCher];d.appendChild(el("div","note","Issue la moins chère sur ce match : "+pickLabel(p.moinsCher,p.home,p.away)+" à "+f(m.o,2)+" ("+m.bk+"), coût "+pr(p.cout[p.moinsCher],1)+"."))}
+  if(p.moinsCher!==p.pick){var m=p.best[p.moinsCher];d.appendChild(el("div","note","Cote la plus proche de la cote juste : "+pickLabel(p.moinsCher,p.home,p.away)+" à "+f(m.o,2)+" ("+m.bk+"), écart estimé "+(p.cout[p.moinsCher]>=0?"− ":"+ ")+pr(Math.abs(p.cout[p.moinsCher]),1)+"."))}
   d.appendChild(el("div","note","Pourquoi ce niveau :"));var ul=el("ul","rs");p.raisons.forEach(function(x){ul.appendChild(el("li","",x))});d.appendChild(ul);
   var bar=el("div","bar");[["H","#7fb0ea"],["D","#8b95a3"],["A","#e0b254"]].forEach(function(z){var i=el("i");i.style.width=(p.p[z[0]]*100)+"%";i.style.background=z[1];bar.appendChild(i)});d.appendChild(bar);
   d.appendChild(el("div","note","Domicile "+pr(p.p.H)+" · Nul "+pr(p.p.D)+" · Extérieur "+pr(p.p.A)));
   if(p.pm)d.appendChild(el("div","note","Second avis (modèle de buts) : "+pr(p.pm.H)+" / "+pr(p.pm.D)+" / "+pr(p.pm.A)));
+  d.appendChild(el("div","note","Écart estimé à la cote juste : différence théorique entre la meilleure cote française et la cote « juste » estimée (marge de Pinnacle retirée). Un signe « − » veut dire que la cote est inférieure à la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."));
   d.appendChild(el("div","note","Source : "+p.sources.ref+(p.sources.pinMaj?" · cote Pinnacle mise à jour à "+new Date(p.sources.pinMaj).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"")+" · "+p.sources.bookmakers.length+" bookmakers français."));
   c.appendChild(d);
   if(getMode()==="plaisir"&&FR.n!=="périmée"&&FR.n!=="inconnue"){var jb=el("button","o","J’ai joué ce pari");jb.onclick=function(){boiteParis(c,p,jb)};if(B.bloque){jb.disabled=true;jb.textContent=B.raison}c.appendChild(jb)}
@@ -253,11 +257,18 @@ function boiteParis(c,p,btn){
 var HLIM=30;
 function vueHisto(o){
   var H=DATA.hist,R=H.records.filter(function(r){return r.m==="1x2"}),res=H.res;
-  var items=R.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}});
+  var items=R.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}});var FCL={a:"actuelles",n:"anciennes",p:"périmées",i:"d’âge inconnu"},nf={n:0,p:0,i:0};R.forEach(function(r){if(r.fc==="n"||r.fc==="p"||r.fc==="i")nf[r.fc]++});
   var B=bilan(items),g=B.parNiveau.tous,c=el("div","card");
   c.appendChild(el("span","tag","Bilan de l’IA"));
   c.appendChild(el("div","big",g.n?pr(g.taux,0)+" de réussite":"Pas encore de résultat"));
   c.appendChild(el("div","note",g.n?g.ok+" pronostic(s) juste(s) sur "+g.n+" terminé(s) · "+(B.total-B.resolus)+" en attente. Seul l’avis initial, publié avant le match, compte.":B.total+" pronostic(s) enregistré(s), en attente des résultats."));
+  c.appendChild(el("div","note","Tous les pronostics sont conservés et suivis jusqu’au résultat. Le détail par état des cotes est dans le pli ci-dessous : ne mélange pas ces catégories pour juger les opportunités réellement exploitables."));
+  var dc=el("details");dc.appendChild(el("summary","","Réussite selon l’état des cotes à la génération"));
+  var GR=[["Tous les pronostics",function(r){return true}],["Cotes actuelles (12 h ou moins)",function(r){return r.fc==="a"}],["Cotes anciennes, périmées ou d’âge inconnu",function(r){return r.fc==="n"||r.fc==="p"||r.fc==="i"}],["Enregistrés avant ce suivi (statut non renseigné)",function(r){return !r.fc}]];
+  var tc=el("table","tbl"),hc=el("tr");["Catégorie","Générés","Terminés","Justes","Taux [IC 95 %]"].forEach(function(x){hc.appendChild(el("th","",x))});tc.appendChild(hc);
+  GR.forEach(function(gr){var sub=R.filter(gr[1]),bb=bilan(sub.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}})).parNiveau.tous,ic=bb.ic?" ["+f(bb.ic.lo*100,0)+" ; "+f(bb.ic.hi*100,0)+"]":"",tr=el("tr");
+    [gr[0],String(sub.length),String(bb.n),String(bb.ok),bb.n?pr(bb.taux,0)+ic:"–"].forEach(function(v){tr.appendChild(el("td","",v))});tc.appendChild(tr)});
+  dc.appendChild(tc);dc.appendChild(el("div","note","Ligne 3 : détail → anciennes "+nf.n+", périmées "+nf.p+", d’âge inconnu "+nf.i+" pronostic(s) générés. Peu de résultats = aucune conclusion : l’intervalle est large."));c.appendChild(dc);
   var d=el("details");d.appendChild(el("summary","","Réussite par niveau de fiabilité"));
   var t=el("table","tbl"),hd=el("tr");["Niveau","Terminés","Justes","Taux [IC 95 %]","Annoncé"].forEach(function(x){hd.appendChild(el("th","",x))});t.appendChild(hd);
   ["élevée","modérée","faible"].forEach(function(gn){var x=B.parNiveau[gn],tr=el("tr");var ic=x.ic?" ["+f(x.ic.lo*100,0)+" ; "+f(x.ic.hi*100,0)+"]":"";
@@ -274,6 +285,7 @@ function vueHisto(o){
     var tg=rs?(rs.k===r.pick?el("span","tag ok","✓ "+rs.score):el("span","tag ko","✗ "+rs.score)):el("span","tag","en attente");tg.style.margin="0";tg.style.whiteSpace="nowrap";top.appendChild(tg);d.appendChild(top);
     d.appendChild(el("div","sm mu",pickLabel(r.pick,r.h,r.a)+" · "+NIVL[r.nv]+" · "+pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])+" · cote "+f(r.o,2)));
     if(rs&&rs.k!==r.pick)d.appendChild(el("div","sm mu","Résultat réel : "+pickLabel(rs.k,r.h,r.a)));
+    if(r.fc&&r.fc!=="a")d.appendChild(el("div","sm "+(r.fc==="n"?"wr":"ko2"),"Généré sur des cotes "+FCL[r.fc]+(r.fc==="n"?" (12 à 30 h)":(r.fc==="p"?" (plus de 30 h)":""))+" : suivi jusqu’au résultat, statistiques séparées."));
     if(r.nver>1)d.appendChild(el("div","sm mu","Version "+r.ver+" sur "+r.nver+(r.corr?" · correction : "+r.corr:"")));
     L.appendChild(d)});
   if(R.length>HLIM){var mb=el("button","o","Afficher plus ("+(R.length-HLIM)+")");mb.onclick=function(){HLIM+=30;render()};L.appendChild(mb)}
@@ -308,7 +320,7 @@ function vueParis(o){
     if(s.net!=null){d.appendChild(el("div","sm "+(s.net>=0?"pos":"neg"),"Résultat : "+(s.net>=0?"+":"")+eu(s.net)));net+=s.net;tm+=b.stake}
     exp+=b.stake*b.cout;
     var del=el("button","o","Retirer de ma liste");del.style.cssText+="padding:6px;font-size:.75rem;margin-top:6px";del.onclick=function(){if(confirm("Retirer ce pari de TA liste personnelle ? (L’historique des pronostics n’est pas touché.)")){ecrireParis(lireParis().filter(function(x){return x.id!==b.id}));render()}};d.appendChild(del);L.appendChild(d)});
-  if(A.length){L.appendChild(kv("Résultat des paris terminés",(net>=0?"+":"")+eu(net)));L.appendChild(kv("Coût attendu de la marge (tous paris)",eu(exp)));L.appendChild(el("div","note","Sur peu de paris, le hasard domine : un résultat positif ou négatif ne prouve rien."))}
+  if(A.length){L.appendChild(kv("Résultat des paris terminés",(net>=0?"+":"")+eu(net)));L.appendChild(kv("Écart estimé cumulé à la cote juste",(exp>=0?"− ":"+ ")+eu(Math.abs(exp))));L.appendChild(el("div","note","Sur peu de paris, le hasard domine : un résultat positif ou négatif ne prouve rien."))}
   var ex=el("button","o","Copier mes paris (sauvegarde)");ex.onclick=function(){try{navigator.clipboard.writeText(JSON.stringify(lireParis())).then(function(){ex.textContent="Copié"})}catch(e){ex.textContent="Copie impossible"}};L.appendChild(ex);
   var im=el("button","o","Restaurer depuis une sauvegarde");im.onclick=function(){var t=prompt("Colle ici la sauvegarde :");if(!t)return;try{var a=JSON.parse(t);if(!Array.isArray(a))throw 0;var cur=lireParis(),ids={};cur.forEach(function(x){ids[x.id]=1});a.forEach(function(x){if(x&&x.id&&!ids[x.id])cur.push(x)});ecrireParis(cur);render()}catch(e){alert("Sauvegarde illisible")}};L.appendChild(im);
   L.appendChild(el("div","note","Ces paris sont enregistrés uniquement dans ce navigateur : copie-les de temps en temps."));
@@ -319,7 +331,7 @@ function vueAide(o){
   [["Le pronostic","Pour chaque match des 72 prochaines heures, l’IA retient l’issue la plus probable selon les cotes de Pinnacle, marge retirée. C’est une lecture du marché, pas une certitude."],
    ["La fiabilité (provisoire)","Elle part de la probabilité (élevée dès 60 %, modérée dès 45 %) et baisse si le modèle de buts n’est pas d’accord, si les bookmakers divergent, s’ils sont trop peu nombreux ou si le match est très serré. Elle n’est pas validée : l’onglet Historique dira si « élevée » réussit vraiment plus souvent."],
    ["L’âge des cotes","Jusqu’à 12 h : actuelles. De 12 h à 30 h : anciennes, à revérifier chez le bookmaker. Au-delà : périmées, rangées à part et non enregistrées."],
-   ["Le coût de la marge","Même un pronostic juste coûte en moyenne ce pourcentage de la mise, car les bookmakers prennent une marge."],
+   ["L’écart estimé à la cote juste","Différence théorique entre la meilleure cote française et la cote juste estimée (marge retirée). « − 6 % » signifie qu’à long terme, cette cote rapporte en moyenne 6 % de moins que la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."],
    ["L’historique","Chaque pronostic est enregistré par le relais avant le match, même si tu n’ouvres pas l’appli, puis jamais modifié ni supprimé. Le résultat réel est ajouté après le match."],
    ["Observation ou paris","Par défaut tu observes seulement. Le suivi de tes paris est facultatif (onglet Paris) et ne change jamais l’historique de l’IA. L’appli ne parie jamais à ta place."]].forEach(function(z){var h=el("div");h.style.cssText="font-weight:600;margin-top:10px";h.textContent=z[0];c.appendChild(h);c.appendChild(el("div","note",z[1]))});
   o.appendChild(c)}
