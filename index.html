@@ -242,8 +242,15 @@ function vueHisto(o){
   d.appendChild(el("div","note",B.provisoire?"Provisoire : au moins un niveau a moins de 30 pronostics terminés. Aucune conclusion à tirer avant.":(B.ordreOk?"Les niveaux se suivent dans le bon ordre (élevée > modérée > faible).":"Attention : les niveaux ne se suivent pas dans l’ordre attendu, la fiabilité affichée n’est pas démontrée.")));
   c.appendChild(d);o.appendChild(c);
   var L=el("div","card");
+  var HF=st("pl_hf");if(HF!=="g"&&HF!=="p"&&HF!=="a")HF="t";
+  function cat(r){var rs=res[r.id];return rs?(rs.k===r.pick?"g":"p"):"a"}
+  var cnt={t:R.length,g:0,p:0,a:0};R.forEach(function(r){cnt[cat(r)]++});
+  var hb=el("div","chips");hb.style.marginBottom="10px";[["t","Tous"],["g","Gagnés"],["p","Perdus"],["a","En attente"]].forEach(function(z){var b=el("button",HF===z[0]?"on":"",z[1]+" ("+cnt[z[0]]+")");b.style.fontSize=".72rem";b.onclick=function(){st("pl_hf",z[0]);HLIM=30;render()};hb.appendChild(b)});
+  if(R.length)L.appendChild(hb);
+  var RF=HF==="t"?R:R.filter(function(r){return cat(r)===HF});
+  if(R.length&&!RF.length)L.appendChild(el("div","note","Aucun pronostic dans cette catégorie pour l’instant."));
   if(!R.length)L.appendChild(el("div","note","Rien d’enregistré pour l’instant. Les pronostics apparaissent ici automatiquement, même quand tu n’ouvres pas l’appli."));
-  var cur="";R.slice(0,HLIM).forEach(function(r){var rs=res[r.id],j=jourLabel(r.ko);
+  var cur="";RF.slice(0,HLIM).forEach(function(r){var rs=res[r.id],j=jourLabel(r.ko);
     if(j!==cur){cur=j;var jh=el("div","jour",j);jh.style.marginTop=cur===jourLabel(R[0].ko)?"0":"14px";L.appendChild(jh)}
     var d=el("div","hrow"),top=el("div","row");var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.insertBefore(el("span","mu",heure(r.ko)+" ·"),ml.firstChild);top.appendChild(ml);
     var tg=rs?(rs.k===r.pick?el("span","tag ok","✓ "+rs.score):el("span","tag ko","✗ "+rs.score)):el("span","tag","en attente");tg.style.margin="0";tg.style.whiteSpace="nowrap";top.appendChild(tg);d.appendChild(top);
@@ -252,7 +259,7 @@ function vueHisto(o){
     if(r.fc&&r.fc!=="a")d.appendChild(el("div","sm "+(r.fc==="n"?"wr":"ko2"),"Généré sur des cotes "+FCL[r.fc]+(r.fc==="n"?" (12 à 30 h)":(r.fc==="p"?" (plus de 30 h)":""))+" : suivi jusqu’au résultat, statistiques séparées."));
     if(r.nver>1)d.appendChild(el("div","sm mu","Version "+r.ver+" sur "+r.nver+(r.corr?" · correction : "+r.corr:"")));
     L.appendChild(d)});
-  if(R.length>HLIM){var mb=el("button","o","Afficher plus ("+(R.length-HLIM)+")");mb.onclick=function(){HLIM+=30;render()};L.appendChild(mb)}
+  if(RF.length>HLIM){var mb=el("button","o","Afficher plus ("+(RF.length-HLIM)+")");mb.onclick=function(){HLIM+=30;render()};L.appendChild(mb)}
   if(R.length)o.appendChild(L)}
 
 function vueAide(o){
