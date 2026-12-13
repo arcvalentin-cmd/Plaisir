@@ -115,6 +115,10 @@ details.card>summary{color:var(--gold);margin-bottom:8px}
 /* aide */
 .obs{border-color:rgba(226,182,79,.3)}.obs h2{font-size:1.25rem;margin:6px 0}
 .hp{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.hp:first-of-type{border-top:0}.hp .ib{width:34px;height:34px;border-radius:10px;background:rgba(226,182,79,.1);color:var(--gold);display:flex;align-items:center;justify-content:center;flex:none}.hp b{display:block;font-size:.9rem;font-weight:500}
+.sg{display:flex;flex-direction:column;gap:8px;margin-top:10px}.sc{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px;padding:11px 12px}
+.sc .sh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sc .sh>b{font-size:.84rem;font-weight:500;line-height:1.3;min-width:0}.sc .tx{display:flex;flex-direction:column;align-items:flex-end;flex:none}.sc .tx b{font:600 1.15rem var(--mono)}.sc .tx small{font:.64rem var(--mono);color:var(--mut)}
+.sc .scg{display:flex;gap:16px;margin-top:8px}.sc .scg span{display:flex;flex-direction:column}.sc .scg small{font:.6rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.sc .scg b{font:600 .95rem var(--mono)}
+.probs{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}.kv2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.76rem;color:var(--mut);padding:3px 0}.kv2 b{font:600 .9rem var(--mono);color:var(--tx);flex:none}.kv2.orig b{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -258,6 +262,11 @@ function cartePronos(p,reduire){
   if(p.initial&&(p.initial.pick!==p.pick||NIVL[p.initial.nv]!==p.niveau))d.appendChild(el("div","note","Avis initial publié il y a "+ago(p.initial.t)+" : "+pickLabel(p.initial.pick,p.home,p.away)+" ("+NIVL[p.initial.nv]+"). C’est lui qui compte dans l’historique."));
   else if(p.initial)d.appendChild(el("div","rec ok","✓ Enregistré dans l’historique il y a "+ago(p.initial.t)+"."));
   else d.appendChild(el("div","rec","Pas encore enregistré dans l’historique : ce sera fait automatiquement."));
+  if(p.initial&&p.initial.p){var ik=p.pick==="H"?0:(p.pick==="D"?1:2),pi=p.initial.p[ik],same=p.initial.pick===p.pick&&Math.round(pi*100)===Math.round(pp*100);
+    var bp=el("div","probs");
+    var l1=el("div","kv2");l1.appendChild(el("span","","Probabilité actuelle (recalculée avec les cotes du moment)"));l1.appendChild(el("b","",pr(pp,0)));bp.appendChild(l1);
+    var l2=el("div","kv2 orig");l2.appendChild(el("span","","Probabilité enregistrée à l’origine : valeur de l’historique et des statistiques"+(p.initial.pick!==p.pick?" (pour « "+pickLabel(p.initial.pick,p.home,p.away)+" »)":"")));l2.appendChild(el("b","",pr(pi,0)));bp.appendChild(l2);
+    if(!same)bp.appendChild(el("div","note","L’écart vient de la mise à jour des cotes : l’historique garde toujours la valeur d’origine."));d.appendChild(bp)}
   if(p.moinsCher!==p.pick){var m=p.best[p.moinsCher];d.appendChild(el("div","note","Cote la plus proche de la cote juste : "+pickLabel(p.moinsCher,p.home,p.away)+" à "+f(m.o,2)+" ("+m.bk+"), écart estimé "+(p.cout[p.moinsCher]>=0?"− ":"+ ")+pr(Math.abs(p.cout[p.moinsCher]),1)+"."))}
   d.appendChild(el("div","note","Pourquoi ce niveau :"));var ul=el("ul","rs");p.raisons.forEach(function(x){ul.appendChild(el("li","",x))});d.appendChild(ul);
   if(p.pm)d.appendChild(el("div","note","Second avis (modèle de buts) : "+pr(p.pm.H)+" / "+pr(p.pm.D)+" / "+pr(p.pm.A)));
@@ -274,6 +283,7 @@ function tuilesCotes(p){
   return w}
 function kv(a,b){var d=el("div","kv");d.appendChild(el("span","",a));d.appendChild(el("b","",b));return d}
 
+function statCard(nom,cols,taux,ic){var c=el("div","sc"),h=el("div","sh");h.appendChild(el("b","",nom));var r=el("span","tx");r.appendChild(el("b","",taux));r.appendChild(el("small","",ic));h.appendChild(r);c.appendChild(h);var g=el("div","scg");cols.forEach(function(z){var s=el("span");s.appendChild(el("small","",z[0]));s.appendChild(el("b","",z[1]));g.appendChild(s)});c.appendChild(g);return c}
 var HLIM=30;
 function vueHisto(o){
   var H=DATA.hist,R=H.records.filter(function(r){return r.m==="1x2"}),res=H.res;
@@ -293,16 +303,15 @@ function vueHisto(o){
   cl.appendChild(el("div","note",B.provisoire?"Provisoire : au moins un niveau a moins de 30 pronostics terminés. Aucune conclusion à tirer avant.":(B.ordreOk?"Les niveaux se suivent dans le bon ordre (élevée > modérée > faible).":"Attention : les niveaux ne se suivent pas dans l’ordre attendu, la fiabilité affichée n’est pas démontrée.")));
   cl.appendChild(el("div","note","Une courbe de calibration complète sera ajoutée quand l’échantillon le permettra."));
   var d=el("details");d.appendChild(el("summary","","Tableau par niveau (avec intervalles)"));
-  var t=el("table","tbl"),hd=el("tr");["Niveau","Term.","Justes","Taux [IC 95 %]","Annoncé"].forEach(function(x){hd.appendChild(el("th","",x))});t.appendChild(hd);
-  ["élevée","modérée","faible"].forEach(function(gn){var x=B.parNiveau[gn],tr=el("tr");var ic2=x.ic?" ["+f(x.ic.lo*100,0)+" ; "+f(x.ic.hi*100,0)+"]":"";
-    [gn,String(x.n),String(x.ok),x.n?pr(x.taux,0)+ic2:"–",x.n?pr(x.probMoy,0):"–"].forEach(function(v){tr.appendChild(el("td","",v))});t.appendChild(tr)});
+  var t=el("div","sg");
+  ["élevée","modérée","faible"].forEach(function(gn){var x=B.parNiveau[gn];t.appendChild(statCard("Fiabilité "+gn,[["Terminés",String(x.n)],["Justes",String(x.ok)],["Annoncé",x.n?pr(x.probMoy,0):"–"]],x.n?pr(x.taux,0):"–",x.ic?"intervalle "+f(x.ic.lo*100,0)+"–"+f(x.ic.hi*100,0)+" %":"aucun résultat"))});
   d.appendChild(t);cl.appendChild(d);o.appendChild(cl);
   var cf=el("div","card");cf.appendChild(el("h2","","Réussite selon l’état des cotes"));cf.appendChild(el("div","note","Ne mélange pas ces catégories pour juger les opportunités réellement exploitables."));
   var GR=[["Tous les pronostics",function(r){return true}],["Cotes actuelles (12 h ou moins)",function(r){return r.fc==="a"}],["Cotes anciennes, périmées ou d’âge inconnu",function(r){return r.fc==="n"||r.fc==="p"||r.fc==="i"}],["Enregistrés avant ce suivi (statut non renseigné)",function(r){return !r.fc}]];
-  var tc=el("table","tbl"),hc=el("tr");["Catégorie","Gén.","Term.","Justes","Taux [IC 95 %]"].forEach(function(x){hc.appendChild(el("th","",x))});tc.appendChild(hc);
-  GR.forEach(function(gr){var sub=R.filter(gr[1]),bb=bilan(sub.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}})).parNiveau.tous,ic2=bb.ic?" ["+f(bb.ic.lo*100,0)+" ; "+f(bb.ic.hi*100,0)+"]":"",tr=el("tr");
-    [gr[0],String(sub.length),String(bb.n),String(bb.ok),bb.n?pr(bb.taux,0)+ic2:"–"].forEach(function(v){tr.appendChild(el("td","",v))});tc.appendChild(tr)});
-  cf.appendChild(tc);cf.appendChild(el("div","note","Ligne 3 : détail → anciennes "+nf.n+", périmées "+nf.p+", d’âge inconnu "+nf.i+" pronostic(s) générés. Peu de résultats = aucune conclusion : l’intervalle est large."));o.appendChild(cf);
+  var tc=el("div","sg");
+  GR.forEach(function(gr){var sub=R.filter(gr[1]),bb=bilan(sub.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}})).parNiveau.tous,ic2=bb.ic?"intervalle "+f(bb.ic.lo*100,0)+"–"+f(bb.ic.hi*100,0)+" %":"";
+    tc.appendChild(statCard(gr[0],[["Générés",String(sub.length)],["Terminés",String(bb.n)],["Justes",String(bb.ok)]],bb.n?pr(bb.taux,0):"–",bb.n?ic2:"aucun résultat"))});
+  cf.appendChild(tc);cf.appendChild(el("div","note","Cotes anciennes, périmées ou d’âge inconnu, détail : anciennes "+nf.n+", périmées "+nf.p+", d’âge inconnu "+nf.i+" pronostic(s) générés. Peu de résultats = aucune conclusion : l’intervalle est large."));o.appendChild(cf);
   var L=el("div","card");
   var HF=st("pl_hf");if(HF!=="g"&&HF!=="p"&&HF!=="a")HF="t";
   function cat(r){var rs=res[r.id];return rs?(rs.k===r.pick?"g":"p"):"a"}
