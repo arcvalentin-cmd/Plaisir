@@ -68,6 +68,7 @@ ul.rs{margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:.8rem}
 .rec{color:var(--mut);font-size:.74rem}.rec.ok{color:var(--ok)}
 .hrow{border-top:1px solid rgba(255,255,255,.06);padding:9px 0}
 .big{font:600 1.7rem/1.1 ui-serif,Georgia,serif;margin:4px 0}
+.cr,.ini{width:22px;height:22px;flex:none;border-radius:50%}.cr{object-fit:contain;border-radius:0}.ini{display:flex;align-items:center;justify-content:center;font:700 .58rem system-ui;color:#fff}.em{width:16px;height:16px;object-fit:contain;vertical-align:middle;margin-right:5px}.ml{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.86rem;color:var(--mut)}.ml .sep{opacity:.6}.ml .t{display:flex;align-items:center;gap:6px}.hl .cr,.hl .ini{width:18px;height:18px}.hl .ini{font-size:.5rem}
 </style>
 </head>
 <body>
@@ -136,7 +137,7 @@ async function api(path){
 }
 async function charger(){
   DATA.err=null;
-  try{var a=await Promise.all([api("/api/pronos"),api("/api/pronos/history")]);DATA.up=a[0];DATA.hist=a[1];DATA.loaded=Date.now()}
+  try{var a=await Promise.all([api("/api/pronos"),api("/api/pronos/history")]);DATA.up=a[0];DATA.hist=a[1];try{majCrests(a[0].upcoming||[])}catch(e){}DATA.loaded=Date.now()}
   catch(e){DATA.err=e}
   render();
 }
@@ -170,6 +171,15 @@ function render(){nav();majLigne();var o=$("out");o.innerHTML="";
 
 function bandeauProvisoire(o){}
 
+function toks(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w&&!/^\d+$/.test(w)})}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function ini(name){var w=toks(name),d=el("div","ini",(w.length>1?w[0][0]+w[1][0]:(w[0]||String(name)).slice(0,2)).toUpperCase());d.style.background="hsl("+hue(String(name))+",42%,38%)";return d}
+function crest(url,name){if(!url)return ini(name);var im=document.createElement("img");im.className="cr";im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";im.src=url;im.onerror=function(){if(im.parentNode)im.parentNode.replaceChild(ini(name),im)};return im}
+function emb(url){if(!url)return null;var im=document.createElement("img");im.className="em";im.alt="";im.referrerPolicy="no-referrer";im.src=url;im.onerror=function(){im.remove()};return im}
+// mémoire des écussons (par nom d'équipe) : permet de les afficher aussi dans l'historique, après la fin du match. Affichage seulement.
+var CR={};function lireCrests(){try{return JSON.parse(st("pl_crests")||"{}")}catch(e){return{}}}
+function majCrests(U){var m=lireCrests();U.forEach(function(p){if(p.hc)m[p.home]=p.hc;if(p.ac)m[p.away]=p.ac;if(p.em)m["§"+p.lc]=p.em});var k=Object.keys(m);if(k.length>600)k.slice(0,k.length-600).forEach(function(x){delete m[x]});st("pl_crests",JSON.stringify(m));CR=m}
+function matchLine(h,a,cls){var d=el("div","ml"+(cls?" "+cls:""));[[h,0],[a,1]].forEach(function(z){if(z[1])d.appendChild(el("span","sep","–"));var t=el("span","t");t.appendChild(crest(CR[z[0]]||null,z[0]));t.appendChild(el("span","",z[0]));d.appendChild(t)});return d}
 function jourLabel(iso){var d=new Date(iso),n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),b=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),k=Math.round((b-a)/864e5);return k===0?"Aujourd’hui":(k===1?"Demain":(k===2?"Après-demain":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})))}
 function heure(iso){return new Date(iso).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 var NIVR={"faible":0,"modérée":1,"élevée":2};
@@ -187,8 +197,8 @@ function vuePronos(o){
 
 function cartePronos(p){
   var c=el("div","card pc"),B=budget(),q=p.best[p.pick],cout=p.cout[p.pick],FR=fraich(p);
-  var top=el("div","row");top.appendChild(el("b","hr",heure(p.ko)));top.appendChild(el("span","tag",p.lg));top.lastChild.style.margin="0";c.appendChild(top);
-  c.appendChild(el("div","sm mu",p.home+" – "+p.away));
+  var top=el("div","row");top.appendChild(el("b","hr",heure(p.ko)));var lt=el("span","tag");var e1=emb(CR["§"+p.lc]||p.em);if(e1)lt.appendChild(e1);lt.appendChild(document.createTextNode(p.lg));lt.style.margin="0";top.appendChild(lt);c.appendChild(top);
+  c.appendChild(matchLine(p.home,p.away));
   c.appendChild(el("div","pick",pickLabel(p.pick,p.home,p.away)));
   var r=el("div","row");r.appendChild(el("span","badge "+p.niveau,"Fiabilité "+p.niveau));r.appendChild(el("span","",pr(p.p[p.pick],0)+" de probabilité"));c.appendChild(r);
   c.appendChild(kv("Meilleure cote",f(q.o,2)+" · "+q.bk));
@@ -247,7 +257,7 @@ function vueHisto(o){
   if(!R.length)L.appendChild(el("div","note","Rien d’enregistré pour l’instant. Les pronostics apparaissent ici automatiquement, même quand tu n’ouvres pas l’appli."));
   var cur="";R.slice(0,HLIM).forEach(function(r){var rs=res[r.id],j=jourLabel(r.ko);
     if(j!==cur){cur=j;var jh=el("div","jour",j);jh.style.marginTop=cur===jourLabel(R[0].ko)?"0":"14px";L.appendChild(jh)}
-    var d=el("div","hrow"),top=el("div","row");top.appendChild(el("span","",heure(r.ko)+" · "+r.h+" – "+r.a));
+    var d=el("div","hrow"),top=el("div","row");var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.insertBefore(el("span","mu",heure(r.ko)+" ·"),ml.firstChild);top.appendChild(ml);
     var tg=rs?(rs.k===r.pick?el("span","tag ok","✓ "+rs.score):el("span","tag ko","✗ "+rs.score)):el("span","tag","en attente");tg.style.margin="0";tg.style.whiteSpace="nowrap";top.appendChild(tg);d.appendChild(top);
     d.appendChild(el("div","sm mu",pickLabel(r.pick,r.h,r.a)+" · "+NIVL[r.nv]+" · "+pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])+" · cote "+f(r.o,2)));
     if(rs&&rs.k!==r.pick)d.appendChild(el("div","sm mu","Résultat réel : "+pickLabel(rs.k,r.h,r.a)));
@@ -302,6 +312,7 @@ function vueAide(o){
   o.appendChild(c)}
 
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&st("pl_tok")&&DATA.loaded&&Date.now()-DATA.loaded>300000)charger()});
+CR=lireCrests();
 if(!st("pl_tok")){DATA.err={code:401,message:"code"};render()}else{render();charger()}
 </script>
 </body>
