@@ -119,6 +119,8 @@ details.card>summary{color:var(--gold);margin-bottom:8px}
 .sc .sh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sc .sh>b{font-size:.84rem;font-weight:500;line-height:1.3;min-width:0}.sc .tx{display:flex;flex-direction:column;align-items:flex-end;flex:none}.sc .tx b{font:600 1.15rem var(--mono)}.sc .tx small{font:.64rem var(--mono);color:var(--mut)}
 .sc .scg{display:flex;gap:16px;margin-top:8px}.sc .scg span{display:flex;flex-direction:column}.sc .scg small{font:.6rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.sc .scg b{font:600 .95rem var(--mono)}
 .probs{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}.kv2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.76rem;color:var(--mut);padding:3px 0}.kv2 b{font:600 .9rem var(--mono);color:var(--tx);flex:none}.kv2.orig b{color:var(--gold)}
+.ml.hl{flex-wrap:nowrap;gap:5px;min-width:0}.ml.hl .hh{font:600 .74rem var(--mono);flex:none;margin-right:3px}.ml.hl .sep{flex:none}.ml.hl .t{min-width:0;gap:5px;flex:1 1 0}.ml.hl .t span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ml.hl .cr,.ml.hl .ini{flex:none}
+.hrow .l2{margin:5px 0 0;align-items:flex-start}.hrow .l2 .sm{flex:1;min-width:0;line-height:1.4}
 </style>
 </head>
 <body>
@@ -324,9 +326,9 @@ function vueHisto(o){
   var JC={};R.forEach(function(r){var k=jourLabel(r.ko);JC[k]=JC[k]||{g:0,p:0,a:0};JC[k][cat(r)]++});
   var cur="";RF.slice(0,HLIM).forEach(function(r){var rs=res[r.id],j=jourLabel(r.ko);
     if(j!==cur){cur=j;var jh=el("div","jour",j),jc=JC[j],cj=el("span","cj");if(jc.g)cj.appendChild(el("span","g","✓ "+jc.g+" "));if(jc.p)cj.appendChild(el("span","p","✗ "+jc.p+" "));if(jc.a)cj.appendChild(el("span","a","· "+jc.a+" en attente"));jh.appendChild(cj);jh.style.marginTop=cur===jourLabel(R[0].ko)?"0":"14px";L.appendChild(jh)}
-    var d=el("div","hrow "+cat(r)),top=el("div","row");var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.insertBefore(el("span","mu",heure(r.ko)+" ·"),ml.firstChild);top.appendChild(ml);
-    var tg=rs?(rs.k===r.pick?el("span","tag ok","✓ "+rs.score):el("span","tag ko","✗ "+rs.score)):el("span","tag","en attente");tg.style.margin="0";tg.style.whiteSpace="nowrap";top.appendChild(tg);d.appendChild(top);
-    d.appendChild(el("div","sm mu",pickLabel(r.pick,r.h,r.a)+" · "+NIVL[r.nv]+" · "+pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])+" · cote "+f(r.o,2)));
+    var d=el("div","hrow "+cat(r));var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.insertBefore(el("span","mu hh",heure(r.ko)),ml.firstChild);d.appendChild(ml);
+    var tg=rs?(rs.k===r.pick?el("span","tag ok","✓ "+rs.score):el("span","tag ko","✗ "+rs.score)):el("span","tag","en attente");tg.style.margin="0";tg.style.whiteSpace="nowrap";
+    var l2=el("div","row l2");l2.appendChild(el("div","sm mu",pickLabel(r.pick,r.h,r.a)+" · "+NIVL[r.nv]+" · "+pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])+" · cote "+f(r.o,2)));l2.appendChild(tg);d.appendChild(l2);
     if(rs&&rs.k!==r.pick)d.appendChild(el("div","sm reel","Résultat réel : "+pickLabel(rs.k,r.h,r.a)));
     if(r.fc&&r.fc!=="a")d.appendChild(el("div","sm "+(r.fc==="n"?"wr":"ko2"),"Généré sur des cotes "+FCL[r.fc]+(r.fc==="n"?" (12 à 30 h)":(r.fc==="p"?" (plus de 30 h)":""))+" : suivi jusqu’au résultat, statistiques séparées."));
     if(r.nver>1)d.appendChild(el("div","sm mu","Version "+r.ver+" sur "+r.nver+(r.corr?" · correction : "+r.corr:"")));
