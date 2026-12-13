@@ -27,6 +27,13 @@ h1{font:600 1.8rem/1.1 ui-serif,Georgia,serif;margin:4px 0 6px}
 .card h2{font-size:1.02rem;margin:0 0 4px}
 .tag{display:inline-block;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:0 6px 6px 0}
 .tag.wa{color:var(--wa);border-color:rgba(224,178,84,.55)}
+.hrow.g{border-left:4px solid var(--ok);background:linear-gradient(90deg,rgba(89,201,149,.10),transparent 70%);padding-left:10px;border-radius:6px}
+.hrow.p{border-left:4px solid var(--ko);background:linear-gradient(90deg,rgba(229,118,107,.10),transparent 70%);padding-left:10px;border-radius:6px}
+.hrow.a{border-left:4px solid rgba(139,149,163,.35);padding-left:10px}
+.hrow .tag.ok{background:rgba(89,201,149,.16);font-weight:700}.hrow .tag.ko{background:rgba(229,118,107,.16);font-weight:700}
+.sm.reel{color:var(--ko)}.jour .cj{font-size:.7rem;margin-left:8px;letter-spacing:0;text-transform:none;font-weight:600}.cj .g{color:var(--ok)}.cj .p{color:var(--ko)}.cj .a{color:var(--mut)}
+.chips button.cg.on{color:var(--ok);border-color:var(--ok);background:rgba(89,201,149,.12)}.chips button.cp.on{color:var(--ko);border-color:var(--ko);background:rgba(229,118,107,.12)}
+.chips button.cg{color:var(--ok)}.chips button.cp{color:var(--ko)}
 .tag.ok{color:var(--ok);border-color:rgba(89,201,149,.55)}
 .tag.ko{color:var(--ko);border-color:rgba(229,118,107,.55)}
 .note{color:var(--mut);font-size:.78rem;line-height:1.4;margin:6px 0}
@@ -245,17 +252,18 @@ function vueHisto(o){
   var HF=st("pl_hf");if(HF!=="g"&&HF!=="p"&&HF!=="a")HF="t";
   function cat(r){var rs=res[r.id];return rs?(rs.k===r.pick?"g":"p"):"a"}
   var cnt={t:R.length,g:0,p:0,a:0};R.forEach(function(r){cnt[cat(r)]++});
-  var hb=el("div","chips");hb.style.marginBottom="10px";[["t","Tous"],["g","Gagnés"],["p","Perdus"],["a","En attente"]].forEach(function(z){var b=el("button",HF===z[0]?"on":"",z[1]+" ("+cnt[z[0]]+")");b.style.fontSize=".72rem";b.onclick=function(){st("pl_hf",z[0]);HLIM=30;render()};hb.appendChild(b)});
+  var hb=el("div","chips");hb.style.marginBottom="10px";[["t","Tous"],["g","Gagnés"],["p","Perdus"],["a","Attente"]].forEach(function(z){var b=el("button",(z[0]==="g"?"cg ":(z[0]==="p"?"cp ":""))+(HF===z[0]?"on":""),z[1]+" ("+cnt[z[0]]+")");b.style.fontSize=".72rem";b.onclick=function(){st("pl_hf",z[0]);HLIM=30;render()};hb.appendChild(b)});
   if(R.length)L.appendChild(hb);
   var RF=HF==="t"?R:R.filter(function(r){return cat(r)===HF});
   if(R.length&&!RF.length)L.appendChild(el("div","note","Aucun pronostic dans cette catégorie pour l’instant."));
   if(!R.length)L.appendChild(el("div","note","Rien d’enregistré pour l’instant. Les pronostics apparaissent ici automatiquement, même quand tu n’ouvres pas l’appli."));
+  var JC={};R.forEach(function(r){var k=jourLabel(r.ko);JC[k]=JC[k]||{g:0,p:0,a:0};JC[k][cat(r)]++});
   var cur="";RF.slice(0,HLIM).forEach(function(r){var rs=res[r.id],j=jourLabel(r.ko);
-    if(j!==cur){cur=j;var jh=el("div","jour",j);jh.style.marginTop=cur===jourLabel(R[0].ko)?"0":"14px";L.appendChild(jh)}
-    var d=el("div","hrow"),top=el("div","row");var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.insertBefore(el("span","mu",heure(r.ko)+" ·"),ml.firstChild);top.appendChild(ml);
+    if(j!==cur){cur=j;var jh=el("div","jour",j),jc=JC[j],cj=el("span","cj");if(jc.g)cj.appendChild(el("span","g","✓ "+jc.g+" "));if(jc.p)cj.appendChild(el("span","p","✗ "+jc.p+" "));if(jc.a)cj.appendChild(el("span","a","· "+jc.a+" en attente"));jh.appendChild(cj);jh.style.marginTop=cur===jourLabel(R[0].ko)?"0":"14px";L.appendChild(jh)}
+    var d=el("div","hrow "+cat(r)),top=el("div","row");var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.insertBefore(el("span","mu",heure(r.ko)+" ·"),ml.firstChild);top.appendChild(ml);
     var tg=rs?(rs.k===r.pick?el("span","tag ok","✓ "+rs.score):el("span","tag ko","✗ "+rs.score)):el("span","tag","en attente");tg.style.margin="0";tg.style.whiteSpace="nowrap";top.appendChild(tg);d.appendChild(top);
     d.appendChild(el("div","sm mu",pickLabel(r.pick,r.h,r.a)+" · "+NIVL[r.nv]+" · "+pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])+" · cote "+f(r.o,2)));
-    if(rs&&rs.k!==r.pick)d.appendChild(el("div","sm mu","Résultat réel : "+pickLabel(rs.k,r.h,r.a)));
+    if(rs&&rs.k!==r.pick)d.appendChild(el("div","sm reel","Résultat réel : "+pickLabel(rs.k,r.h,r.a)));
     if(r.fc&&r.fc!=="a")d.appendChild(el("div","sm "+(r.fc==="n"?"wr":"ko2"),"Généré sur des cotes "+FCL[r.fc]+(r.fc==="n"?" (12 à 30 h)":(r.fc==="p"?" (plus de 30 h)":""))+" : suivi jusqu’au résultat, statistiques séparées."));
     if(r.nver>1)d.appendChild(el("div","sm mu","Version "+r.ver+" sur "+r.nver+(r.corr?" · correction : "+r.corr:"")));
     L.appendChild(d)});
