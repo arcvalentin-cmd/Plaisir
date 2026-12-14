@@ -123,7 +123,7 @@ details.card>summary{color:var(--gold);margin-bottom:8px}
 .hrow .l2{margin:5px 0 0;align-items:flex-start}.hrow .l2 .sm{flex:1;min-width:0;line-height:1.4}
 .ctx{margin:8px 0;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}.ctx .cxt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.ctx .kick{color:var(--ac);margin:0}.ctx .chip{color:var(--mut);border-color:rgba(255,255,255,.2);font-size:.56rem}
 .cxe{padding:8px 0;border-top:1px solid var(--line)}.cxe:first-of-type{border-top:0}.cxh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cxh b{font:600 .95rem var(--serif)}.cxh span{font:.7rem var(--mono);color:var(--mut)}
-.pills{display:flex;gap:6px;margin:8px 0 4px}.pz{flex:1 1 0;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:600 .85rem var(--mono);font-style:normal;border:1px solid}.pz.V{color:var(--ok);background:rgba(74,222,154,.14);border-color:rgba(74,222,154,.45)}.pz.N{color:var(--gold);background:rgba(226,182,79,.14);border-color:rgba(226,182,79,.45)}.pz.D{color:var(--ko);background:rgba(242,113,107,.14);border-color:rgba(242,113,107,.45)}
+.pz.last{box-shadow:0 2px 0 0 var(--gold)}.pord{display:flex;justify-content:space-between;font:.68rem var(--mono);color:var(--mut,#8b97b3);margin:0 2px 6px;letter-spacing:.04em}.pills{display:flex;gap:6px;margin:8px 0 4px}.pz{flex:1 1 0;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:600 .85rem var(--mono);font-style:normal;border:1px solid}.pz.V{color:var(--ok);background:rgba(74,222,154,.14);border-color:rgba(74,222,154,.45)}.pz.N{color:var(--gold);background:rgba(226,182,79,.14);border-color:rgba(226,182,79,.45)}.pz.D{color:var(--ko);background:rgba(242,113,107,.14);border-color:rgba(242,113,107,.45)}
 .cxg{font:.7rem var(--mono);color:var(--mut)}
 </style>
 </head>
@@ -251,7 +251,7 @@ function vuePronos(o){
 function rangTxt(n){return n===1?"1er":n+"e"}
 function pl(n,s,p){return n+" "+(n>1?p:s)}
 function blocEquipe(nom,c){var w=el("div","cxe"),h=el("div","cxh");h.appendChild(el("b","",nom));if(c.rang)h.appendChild(el("span","",rangTxt(c.rang)+" sur "+c.sur));w.appendChild(h);
-  var pz=el("div","pills");c.f.forEach(function(x){pz.appendChild(el("i","pz "+x,x))});w.appendChild(pz);
+  var pz=el("div","pills");c.f.forEach(function(x,i){pz.appendChild(el("i","pz "+x+(i===c.f.length-1?" last":""),x))});w.appendChild(pz);if(c.f.length>1){var po=el("div","pord");po.appendChild(el("span","","plus ancien"));po.appendChild(el("span","","dernier match"));w.appendChild(po)}
   if(c.f.length)w.appendChild(el("div","note",pl(c.v,"victoire","victoires")+", "+pl(c.n,"nul","nuls")+", "+pl(c.d,"défaite","défaites")+" sur "+(c.f.length>1?"les "+c.f.length+" derniers matchs":"le dernier match")+" de championnat."));
   if(c.bp!=null)w.appendChild(el("div","cxg","Buts marqués "+c.bp+" · encaissés "+c.bc+" · "+pl(c.j,"match","matchs")));
   return w}
