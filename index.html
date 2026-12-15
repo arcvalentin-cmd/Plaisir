@@ -414,7 +414,7 @@ function carteDiag(o){var c=el("div","card");c.appendChild(el("h2","","Vérifier
     q.appendChild(el("h3","","The Odds API : matchs listés par championnat"));
     if(d.odds&&d.odds.erreur)q.appendChild(el("div","note ko",d.odds.erreur));
     ((d.odds&&d.odds.ligues)||[]).forEach(function(l){var r=el("div","dgl");r.appendChild(el("b","",l.nom));
-      if(l.erreur)r.appendChild(el("span","ko",l.erreur));else{r.appendChild(el("span","",l.dans_72h+" dans les 72 h · "+l.total_a_venir+" à venir au total"+(l.prochain?" · prochain "+hf(l.prochain):"")));(l.matchs_72h||[]).forEach(function(m){r.appendChild(el("i","",m.h+" – "+m.a+" · "+hf(m.ko)))})}q.appendChild(r)});
+      if(l.erreur)r.appendChild(el("span","ko",l.erreur));else{r.appendChild(el("span","",l.dans_72h+" dans les 72 h · "+l.total_a_venir+" à venir au total"+(l.prochain?" · prochain "+hf(l.prochain):"")));if(l.snap)r.appendChild(el("span","","Relevé conservé (il y a "+l.snap.age_min+" min) : "+l.snap.pronostics+" pronostic(s)"+(l.snap.cotes_lues!=null?" sur "+l.snap.cotes_lues+" match(s) avec cotes reçus"+(l.snap.sans_analyse?" · "+l.snap.sans_analyse+" écarté(s) faute de cotes exploitables (référence Pinnacle absente ?)":""):"")));(l.matchs_72h||[]).forEach(function(m){r.appendChild(el("i","",m.h+" – "+m.a+" · "+hf(m.ko)))})}q.appendChild(r)});
     var fa=d.odds&&d.odds.football_actifs;if(Array.isArray(fa)){q.appendChild(el("h3","","Compétitions de football actives chez The Odds API ("+fa.length+")"));q.appendChild(el("div","note",fa.map(function(x){return x.titre}).join(" · ")))}
     q.appendChild(el("h3","","football-data.org : matchs des 72 prochaines heures"));
     if(d.fd&&d.fd.erreur)q.appendChild(el("div","note ko",d.fd.erreur));
