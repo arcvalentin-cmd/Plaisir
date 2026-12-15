@@ -301,7 +301,7 @@ function cartePronos(p,reduire){
   var cxb=blocContexte(p);if(cxb)d.appendChild(cxb);
   if(p.initial&&(p.initial.pick!==p.pick||NIVL[p.initial.nv]!==p.niveau))d.appendChild(el("div","note","Avis initial publié il y a "+ago(p.initial.t)+" : "+pickLabel(p.initial.pick,p.home,p.away)+" ("+NIVL[p.initial.nv]+"). C’est lui qui compte dans l’historique."));
   else if(p.initial)d.appendChild(el("div","rec ok","✓ Enregistré dans l’historique il y a "+ago(p.initial.t)+"."));
-  if(p.coupe)d.appendChild(el("div","rec","Coupe : information seulement. Ce pronostic n’est pas enregistré dans l’historique ni dans les statistiques : le résultat sur 90 minutes (prolongations, tirs au but) ne peut pas être vérifié automatiquement."));
+  if(p.coupe)d.appendChild(el("div","rec","Coupe : suivie à part dans Historique › Coupes (jamais mélangée aux statistiques des championnats). Le résultat pris en compte est le score à 90 minutes, sans prolongations ni tirs au but."));
   else d.appendChild(el("div","rec","Pas encore enregistré dans l’historique : ce sera fait automatiquement."));
   if(p.initial&&p.initial.p){var ik=p.pick==="H"?0:(p.pick==="D"?1:2),pi=p.initial.p[ik],same=p.initial.pick===p.pick&&Math.round(pi*100)===Math.round(pp*100);
     var bp=el("div","probs");
@@ -327,7 +327,9 @@ function kv(a,b){var d=el("div","kv");d.appendChild(el("span","",a));d.appendChi
 function statCard(nom,cols,taux,ic){var c=el("div","sc"),h=el("div","sh");h.appendChild(el("b","",nom));var r=el("span","tx");r.appendChild(el("b","",taux));r.appendChild(el("small","",ic));h.appendChild(r);c.appendChild(h);var g=el("div","scg");cols.forEach(function(z){var s=el("span");s.appendChild(el("small","",z[0]));s.appendChild(el("b","",z[1]));g.appendChild(s)});c.appendChild(g);return c}
 var HLIM=30;
 function vueHisto(o){
-  var H=DATA.hist,R=H.records.filter(function(r){return r.m==="1x2"}),res=H.res;
+  var H=DATA.hist,HC=st("pl_hc")==="c",isCup=function(r){return /^X/.test(r.lc||"")},R=H.records.filter(function(r){return r.m==="1x2"&&isCup(r)===HC}),res=H.res;
+  var tg=el("div","chips");tg.style.marginBottom="10px";[["n","Championnats"],["c","Coupes"]].forEach(function(z){var b=el("button",(HC===(z[0]==="c")?"on":""),z[1]);b.onclick=function(){st("pl_hc",z[0]);HLIM=30;render()};tg.appendChild(b)});o.appendChild(tg);
+  if(HC)o.appendChild(el("div","note","Coupes suivies à part, jamais mélangées aux championnats. Résultat = score à 90 minutes (prolongations et tirs au but ignorés), fourni par API Ninjas. Les coupes ne sont comptées qu’à partir de leur activation."));
   var items=R.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}});var FCL={a:"actuelles",n:"anciennes",p:"périmées",i:"d’âge inconnu"},nf={n:0,p:0,i:0};R.forEach(function(r){if(r.fc==="n"||r.fc==="p"||r.fc==="i")nf[r.fc]++});
   var B=bilan(items),g=B.parNiveau.tous,c=el("div","card hero");
   var hh=el("div","row");hh.appendChild(el("span","kick","TAUX DE RÉUSSITE"));if(g.n<30)hh.appendChild(el("span","warn ko","Échantillon insuffisant"));else if(g.n<100)hh.appendChild(el("span","warn wa","Échantillon limité"));c.appendChild(hh);
