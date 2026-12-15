@@ -256,6 +256,8 @@ function cleP(p){return p.ko+"|"+p.home+"|"+p.away}
 // Cote affichée : meilleure cote Betclic / Winamax (champ « jouable » du relais). null = ni Betclic ni Winamax ne cotent cette issue.
 // Ancien format sans « jouable » : meilleure cote française. Affichage seulement : pronostic, fiabilité et statistiques n’en dépendent pas.
 function cj(p,k){if(p.jouable)return p.jouable[k]?{o:p.jouable[k].o,bk:p.jouable[k].bk}:null;var b=p.best[k];return b?{o:b.o,bk:String(b.bk).replace(/\s*\(FR\)/,"")}:null}
+// Heure d'observation par The Odds API : UNIQUEMENT le champ « vu » (heure du marché). Jamais « maj » ni l'heure du bookmaker. Affichage seulement.
+function vuTxt(p,k){var j=p.jouable&&p.jouable[k],t=j&&j.vu!=null?(typeof j.vu==="number"?j.vu:Date.parse(j.vu)):NaN;if(!isFinite(t))return null;return agePrecis(Math.max(0,Date.now()-t))}
 function ecartJ(p,k){var j=cj(p,k);return j?1-p.p[k]*j.o:null}
 function pickCourt(p){return p.pick==="H"?p.home:(p.pick==="A"?p.away:"Match nul")}
 function vuePronos(o){
@@ -326,7 +328,10 @@ function tuilesCotes(p){
   var w=el("div","odds");
   [["H",p.home],["D","Nul"],["A",p.away]].forEach(function(z){
     var b=cj(p,z[0]),t=el("div","ot"+(z[0]===p.pick?" sel":""));
-    t.appendChild(el("span","on",z[1]));t.appendChild(el("b","ov",b?f(b.o,2):"–"));t.appendChild(el("span","ob",b?b.bk:"non coté"));w.appendChild(t)});
+    t.appendChild(el("span","on",z[1]));t.appendChild(el("b","ov",b?f(b.o,2):"–"));t.appendChild(el("span","ob",b?b.bk:"non coté"));
+    if(b&&p.jouable){var v=vuTxt(p,z[0]),s=el("span","ob vu",v?"vue il y a "+v:"heure d’observation indisponible");s.style.fontSize=".62rem";s.style.opacity=".75";s.style.whiteSpace="normal";s.style.overflow="visible";s.style.textOverflow="clip";s.style.lineHeight="1.25";s.style.marginTop="2px";t.appendChild(s)}
+    w.appendChild(t)});
+  if(p.jouable){var v=vuTxt(p,p.pick),n=el("div","note vu",(v?"Vue par The Odds API il y a "+v+" (cote du pronostic)":"Cote du pronostic : heure d’observation indisponible")+". C’est la dernière fois que The Odds API a observé cette cote, pas l’heure de sa modification chez le bookmaker.");n.style.width="100%";var g=el("div");g.appendChild(w);g.appendChild(n);return g}
   return w}
 function kv(a,b){var d=el("div","kv");d.appendChild(el("span","",a));d.appendChild(el("b","",b));return d}
 

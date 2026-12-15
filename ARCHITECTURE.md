@@ -31,6 +31,7 @@ GitHub est donc le code réellement en ligne. Les clés API sont des secrets Clo
 2. Toutes les cotes viennent de The Odds API (Pinnacle et 5 bookmakers français). **Aucune cote n'est inventée.**
 3. Les probabilités utilisées sont toujours **sans marge** (marge retirée proportionnellement).
 4. Les cotes affichées sont celles de **Betclic et Winamax**, les seules applis de l'utilisateur (champ `jouable`). Le choix du pronostic, la fiabilité et les statistiques utilisent les 5 bookmakers français.
+4 bis. Le champ `vu` (heure d'observation par The Odds API, heure du marché seule) est **purement informatif** : aucun calcul ne le lit (vérifié par les tests).
 5. **Historique** : un pronostic n'est jamais modifié ni supprimé. La version retenue est la dernière créée **avant le coup d'envoi** (le ticket affiché). Une correction faite après le match n'est jamais prise en compte.
 6. Un seul taux de réussite, championnats et coupes ensemble. Pour les coupes, c'est le résultat à 90 min qui compte.
 7. Aucune mise n'est affichée ni suggérée. « Aucun pronostic » est une réponse normale.
