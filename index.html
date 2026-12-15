@@ -392,7 +392,37 @@ function vueAide(o){
    ["shield","L’écart estimé à la cote juste","Différence théorique entre la meilleure cote Betclic / Winamax et la cote juste estimée (marge retirée). « − 6 % » signifie qu’à long terme, cette cote rapporte en moyenne 6 % de moins que la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."],
    ["chart","L’historique","Chaque pronostic est enregistré par le relais avant le match, même si tu n’ouvres pas l’appli, puis jamais modifié ni supprimé. Le résultat réel est ajouté après le match."],
    ["eye","Aucun pari","Cette appli n’enregistre aucun pari et ne parie jamais à ta place : elle observe et conserve ce que l’IA a proposé."]].forEach(function(z){var r=el("div","hp"),i=el("div","ib");i.appendChild(ic(z[0],18));r.appendChild(i);var x=el("div");x.appendChild(el("b","",z[1]));x.appendChild(el("div","note",z[2]));r.appendChild(x);c.appendChild(r)});
-  o.appendChild(c);carteDiag(o);carteAF(o)}
+  o.appendChild(c);carteProd(o);carteDiag(o);carteAF(o)}
+/* ---------- État de production : lecture seule, aucun crédit. Chaque ligne cite sa source ; une valeur absente est affichée « indisponible », jamais supposée. ---------- */
+var PROD={etat:"repos",d:null};
+function gitSha(buf){var h=new TextEncoder().encode("blob "+buf.byteLength+"\0"),a=new Uint8Array(h.length+buf.byteLength);a.set(h,0);a.set(new Uint8Array(buf),h.length);
+  return crypto.subtle.digest("SHA-1",a).then(function(d){return Array.from(new Uint8Array(d)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")})}
+function ghJSON(u){return fetch("https://api.github.com"+u,{cache:"no-store",headers:{Accept:"application/vnd.github+json"}}).then(function(r){if(!r.ok)throw new Error("GitHub "+r.status);return r.json()})}
+async function verifierProd(){
+  PROD={etat:"cours",d:null};render();var d={};
+  await Promise.all([
+    api("/api/pronos/etat").then(function(x){d.etat=x}).catch(function(e){d.etatErr=String(e.message||e)}),
+    fetch(location.href.split("#")[0].split("?")[0],{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("page "+r.status);return r.arrayBuffer()}).then(gitSha).then(function(x){d.siteSha=x}).catch(function(){}),
+    ghJSON("/repos/arcvalentin-cmd/Plaisir/contents/index.html?ref=main").then(function(x){if(x&&x.sha)d.siteGh=x.sha}).catch(function(){}),
+    ghJSON("/repos/arcvalentin-cmd/foot-relais/commits/main").then(function(x){if(x&&x.sha)d.relaisGh=x.sha}).catch(function(){})]);
+  d.t=Date.now();PROD={etat:"fait",d:d};render()}
+function carteProd(o){var c=el("div","card");c.appendChild(el("h2","","État de production"));
+  c.appendChild(el("div","note","Ce qui tourne réellement en ligne. Chaque ligne indique sa source ; une information absente est marquée « indisponible », jamais devinée. Lecture seule, aucun crédit."));
+  var b=el("button","o",PROD.etat==="cours"?"Vérification…":"Vérifier maintenant");b.disabled=PROD.etat==="cours";b.onclick=verifierProd;c.appendChild(b);
+  if(PROD.etat==="fait"){var d=PROD.d,E=d.etat||null,R=E&&E.relais,IND="indisponible";
+    var L=function(t,v,src){var r=el("div","dgl");r.appendChild(el("b","",t));r.appendChild(el("span","",v));r.appendChild(el("span","sm mu","Source : "+src));c.appendChild(r)};
+    L("Site",d.siteSha&&d.siteGh?(d.siteSha===d.siteGh?"identique à GitHub (version "+d.siteSha.slice(0,7)+")":"DIFFÉRENT de GitHub (en ligne "+d.siteSha.slice(0,7)+", GitHub "+d.siteGh.slice(0,7)+") : mise en ligne en cours ou page en cache"):IND,"empreinte de la page servie, comparée à index.html sur GitHub (branche main)");
+    L("Relais : version Cloudflare",R&&R.version?R.version.id.slice(0,8)+(R.version.date?" · créée le "+hf(R.version.date):""):IND,"Cloudflare (même identifiant que l’onglet Deployments)");
+    L("Relais : code",R&&R.commit&&d.relaisGh?(R.commit===d.relaisGh?"identique au dernier envoi GitHub ("+R.commit.slice(0,7)+")":"DIFFÉRENT du dernier envoi GitHub (en ligne "+R.commit.slice(0,7)+", GitHub "+d.relaisGh.slice(0,7)+")"):(R&&!R.commit?IND+" (le relais ne reçoit pas son numéro de commit au déploiement)":IND),"numéro de commit reçu au déploiement, comparé à GitHub (foot-relais, main)");
+    L("Dernier passage du relais",E&&E.passage?"il y a "+agePrecis(Date.now()-E.passage.t)+(E.passage.erreurs.length?" · erreur : "+E.passage.erreurs.join(" ; "):" · sans erreur"):IND,"relais, fin de chaque passage automatique (toutes les 15 min)");
+    var mx=E&&E.collectes?E.collectes.reduce(function(m,x){return x.t>m?x.t:m},0):0;
+    L("Dernière collecte des cotes",mx?"il y a "+agePrecis(Date.now()-mx)+" ("+hf(new Date(mx).toISOString())+")":IND,"heure du relevé enregistrée par le relais pour chaque compétition");
+    L("Audit de l’historique",E&&E.audit?(E.audit.ok?"aucune anomalie":E.audit.anomalies+" anomalie(s) : "+E.audit.types.join(", "))+" · "+E.audit.pronostics+" pronostics, "+E.audit.resultats+" résultats · fait à l’instant":IND,"relais, contrôle calculé au moment de la vérification");
+    L("Crédits The Odds API restants",E&&E.credits?E.credits.rem+(E.credits.t?" (relevé du "+hf(new Date(E.credits.t).toISOString())+")":" (heure du relevé inconnue)"):IND,"compteur renvoyé par The Odds API lors du dernier relevé de cotes");
+    if(d.etatErr)c.appendChild(el("div","note","Relais injoignable : "+d.etatErr));
+    if(E&&E.collectes){var dd=el("details");dd.appendChild(el("summary","","Collecte par compétition"));E.collectes.forEach(function(x){dd.appendChild(el("div","sm mu",x.nom+" : "+(x.t?"il y a "+agePrecis(Date.now()-x.t)+(x.matchs!=null?" · "+x.matchs+" match(s)":""):IND)))});c.appendChild(dd)}
+    c.appendChild(el("div","note","Vérifié à "+new Date(d.t).toLocaleTimeString("fr-FR")+"."))}
+  o.appendChild(c)}
 var AFD={etat:"repos",d:null,err:null};
 function carteAF(o){var c=el("div","card");c.appendChild(el("h2","","Tester la source des résultats de coupes"));
   c.appendChild(el("div","note","Vérifie la clé API Ninjas et montre, pour chaque coupe, combien de matchs sont terminés, comment ils se sont décidés (90 minutes, prolongations, tirs au but) et un exemple brut de réponse pour contrôler le score à 90 minutes. 5 requêtes, aucun crédit Odds API."));
