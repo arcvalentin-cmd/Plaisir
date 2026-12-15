@@ -394,10 +394,12 @@ function carteAF(o){var c=el("div","card");c.appendChild(el("h2","","Tester la s
   if(AFD.err)c.appendChild(el("div","note ko","Impossible : "+AFD.err));
   var d=AFD.d;if(d){var q=el("div","dg");
     if(d.erreur)q.appendChild(el("div","note ko",d.erreur));
-    else(d.coupes||[]).forEach(function(l){var r=el("div","dgl");r.appendChild(el("b","",l.nom));
+    else{q.appendChild(el("div","note","Saison "+d.saison+" · matchs terminés uniquement."));(d.coupes||[]).forEach(function(l){var r=el("div","dgl");r.appendChild(el("b","",l.nom));
       if(l.erreur)r.appendChild(el("span","ko","Erreur : "+l.erreur));
-      else{r.appendChild(el("span","",l.total+" matchs reçus · "+l.termines+" terminés · "+Object.keys(l.par_mode||{}).map(function(k){return k+" : "+l.par_mode[k]}).join(", ")));(l.exemples||[]).forEach(function(x){var pre=el("i","",x);pre.style.wordBreak="break-all";pre.style.fontSize=".66rem";pre.style.fontFamily="var(--mono)";r.appendChild(pre)})}
-      q.appendChild(r)});
+      else{r.appendChild(el("span","",l.total+" matchs terminés · "+Object.keys(l.par_mode||{}).map(function(k){return k+" : "+l.par_mode[k]}).join(", ")));
+        if(l.coherence)r.appendChild(el("span","","Contrôle : temps réglementaire "+l.coherence.reglementaire+" ; prolongations "+l.coherence.prolongations));
+        (l.exemples||[]).forEach(function(m){r.appendChild(el("i","",m.h+" – "+m.a+" ("+(m.tour||"")+") · "+m.mode+" · 90 min "+m.s90+" · final "+m.final+(m.tab?" · t.a.b. "+m.tab:"")+" · périodes "+m.periodes))})}
+      q.appendChild(r)})}
     c.appendChild(q)}
   o.appendChild(c)}
 var DIAG={etat:"repos",d:null,err:null};
