@@ -27,6 +27,7 @@ a{color:var(--ac)}
 .maj{display:flex;justify-content:space-between;align-items:center;gap:10px;font:.72rem/1.45 system-ui,-apple-system,sans-serif;color:var(--mut);margin:0 0 12px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .maj .col.actuelle{color:var(--ok)}.maj .col.ancienne{color:var(--gold)}.maj .col.périmée,.maj .col.inconnue{color:#ef8a80}
 .coll{margin:-4px 0 12px}.coll .cb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.coll button{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;padding:0 12px;height:34px;font:500 .78rem system-ui;background:transparent;color:var(--gold);border:1px solid rgba(226,182,79,.4);border-radius:10px}.coll button.sec{color:var(--mut);border-color:var(--line)}.coll button:disabled{opacity:.5}.coll .cn{font:.7rem/1.45 system-ui;color:var(--mut)}.coll .cp{padding:12px;border-radius:12px;background:var(--card);border:1px solid rgba(226,182,79,.33);font:.8rem/1.5 system-ui;color:var(--tx)}.coll .cp p{margin:0 0 10px}.coll .ko{color:#ef8a80}.coll .okc{color:var(--ok)}
+.dg h3{font:600 .85rem system-ui;color:var(--tx);margin:14px 0 6px}.dgl{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line);font:.78rem/1.45 system-ui;color:var(--mut)}.dgl b{color:var(--tx)}.dgl i{font-style:normal;color:var(--mut);padding-left:10px}.dgl .ko,.note.ko{color:#ef8a80}
 .maj button{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;padding:0 12px;height:36px;font:500 .8rem system-ui;background:transparent;color:var(--ac);border:1px solid rgba(127,168,255,.35);border-radius:10px;flex:none}
 .nav{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:15px;margin:0 0 14px}
 .nav button{flex:1;margin:0;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border:0;border-radius:11px;background:transparent;color:var(--mut);font-size:.82rem;font-weight:500;width:auto;padding:0}
@@ -384,6 +385,23 @@ function vueAide(o){
    ["shield","L’écart estimé à la cote juste","Différence théorique entre la meilleure cote française et la cote juste estimée (marge retirée). « − 6 % » signifie qu’à long terme, cette cote rapporte en moyenne 6 % de moins que la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."],
    ["chart","L’historique","Chaque pronostic est enregistré par le relais avant le match, même si tu n’ouvres pas l’appli, puis jamais modifié ni supprimé. Le résultat réel est ajouté après le match."],
    ["eye","Aucun pari","Cette appli n’enregistre aucun pari et ne parie jamais à ta place : elle observe et conserve ce que l’IA a proposé."]].forEach(function(z){var r=el("div","hp"),i=el("div","ib");i.appendChild(ic(z[0],18));r.appendChild(i);var x=el("div");x.appendChild(el("b","",z[1]));x.appendChild(el("div","note",z[2]));r.appendChild(x);c.appendChild(r)});
+  o.appendChild(c);carteDiag(o)}
+var DIAG={etat:"repos",d:null,err:null};
+function hf(iso){var d=new Date(iso);return d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
+function carteDiag(o){var c=el("div","card");c.appendChild(el("h2","","Vérifier les données reçues"));
+  c.appendChild(el("div","note","Montre, sans aucun crédit, ce que The Odds API renvoie pour chaque championnat et les matchs des 72 prochaines heures selon football-data.org. Sert à comprendre pourquoi un match n’apparaît pas."));
+  var b=el("button","",DIAG.etat==="cours"?"Vérification…":"Voir ce que voit The Odds API (gratuit)");b.disabled=DIAG.etat==="cours";b.onclick=async function(){DIAG.etat="cours";DIAG.err=null;render();try{DIAG.d=await api("/api/pronos/diagnostic")}catch(e){DIAG.err=e.message}DIAG.etat="repos";render()};c.appendChild(b);
+  if(DIAG.err)c.appendChild(el("div","note ko","Impossible : "+DIAG.err));
+  var d=DIAG.d;if(d){var q=el("div","dg");q.appendChild(el("div","note","Relevé à "+new Date(d.t).toLocaleTimeString("fr-FR")+"."));
+    q.appendChild(el("h3","","The Odds API : matchs listés par championnat"));
+    if(d.odds&&d.odds.erreur)q.appendChild(el("div","note ko",d.odds.erreur));
+    ((d.odds&&d.odds.ligues)||[]).forEach(function(l){var r=el("div","dgl");r.appendChild(el("b","",l.nom));
+      if(l.erreur)r.appendChild(el("span","ko",l.erreur));else{r.appendChild(el("span","",l.dans_72h+" dans les 72 h · "+l.total_a_venir+" à venir au total"+(l.prochain?" · prochain "+hf(l.prochain):"")));(l.matchs_72h||[]).forEach(function(m){r.appendChild(el("i","",m.h+" – "+m.a+" · "+hf(m.ko)))})}q.appendChild(r)});
+    var fa=d.odds&&d.odds.football_actifs;if(Array.isArray(fa)){q.appendChild(el("h3","","Compétitions de football actives chez The Odds API ("+fa.length+")"));q.appendChild(el("div","note",fa.map(function(x){return x.titre}).join(" · ")))}
+    q.appendChild(el("h3","","football-data.org : matchs des 72 prochaines heures"));
+    if(d.fd&&d.fd.erreur)q.appendChild(el("div","note ko",d.fd.erreur));
+    else if(d.fd&&d.fd.matchs){if(!d.fd.matchs.length)q.appendChild(el("div","note","Aucun match."));var g={};d.fd.matchs.forEach(function(m){(g[m.comp]=g[m.comp]||[]).push(m)});Object.keys(g).forEach(function(k){var r=el("div","dgl");r.appendChild(el("b","",k));g[k].forEach(function(m){r.appendChild(el("i","",m.h+" – "+m.a+" · "+hf(m.ko)))});q.appendChild(r)})}
+    c.appendChild(q)}
   o.appendChild(c)}
 
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&st("pl_tok")&&DATA.loaded&&Date.now()-DATA.loaded>300000)charger()});
