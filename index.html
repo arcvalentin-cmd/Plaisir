@@ -256,7 +256,7 @@ function cleP(p){return p.ko+"|"+p.home+"|"+p.away}
 function pickCourt(p){return p.pick==="H"?p.home:(p.pick==="A"?p.away:"Match nul")}
 function vuePronos(o){
   var U=DATA.up.upcoming;
-  if(!U.length){var c=el("div","card");c.appendChild(el("h2","","Aucun match analysé pour le moment"));c.appendChild(el("div","note","Aucun match à venir dans les 72 prochaines heures. Les prochains apparaîtront ici dès que leurs cotes auront été collectées (collecte automatique vers 7 h et 19 h, ou avec le bouton « Collecter les cotes maintenant »)."));o.appendChild(c);return}
+  if(!U.length){var c=el("div","card");c.appendChild(el("h2","","Aucun match analysé pour le moment"));c.appendChild(el("div","note","Aucun match des championnats suivis (Ligue 1, Premier League, Liga, Serie A, Bundesliga, Ligue des champions) dans les 72 prochaines heures. Les coupes nationales ne sont pas suivies. Les prochains matchs apparaîtront ici dès que leurs cotes auront été collectées (collecte automatique vers 7 h et 19 h, ou avec le bouton « Collecter les cotes maintenant »)."));o.appendChild(c);return}
   var bar=el("div","chips");[["tous","Tous"],["moderee","Modérée +"],["elevee","Élevée"]].forEach(function(z){var b=el("button",filtre()===z[0]?"on":"",z[1]);b.onclick=function(){st("pl_filtre",z[0]);render()};bar.appendChild(b)});o.appendChild(bar);
   var min=filtre()==="elevee"?2:(filtre()==="moderee"?1:0);
   var bons=U.filter(function(p){return fraich(p).n!=="périmée"}),vieux=U.filter(function(p){return fraich(p).n==="périmée"}),vus=bons.filter(function(p){return NIVR[p.niveau]>=min});
