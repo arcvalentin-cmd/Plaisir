@@ -143,6 +143,19 @@ details.card>summary{color:var(--gold);margin-bottom:8px}
 .code.s{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 5px;border-radius:8px;border:1px solid rgba(226,182,79,.6);color:var(--gold);font:700 .95rem var(--serif);background:rgba(226,182,79,.08)}
 .hrow .hx{display:flex;align-items:center;flex-wrap:wrap;gap:6px 7px;font-size:.78rem;flex:1;min-width:0}.hrow .hx .hl{color:var(--tx)}.hrow .hx b{font:600 .82rem var(--mono)}.hrow .hx .code.s{min-width:22px;height:22px;font-size:.8rem;border-radius:6px}.hrow .hx .pill{font-size:.58rem;padding:2px 7px}
 .lr .rt2 .l2{display:flex;align-items:center;gap:6px;font:.66rem var(--mono);color:var(--mut)}.lr .rt2 .pill{font-size:.6rem;padding:2px 7px}
+/* v3 : petites largeurs */
+.ctx .cxt{flex-wrap:wrap}.ctx .chip{white-space:normal}
+.tm>span{min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
+@media (max-width:360px){.top .chip{font-size:.5rem;letter-spacing:.03em;padding:4px 6px}.brand{gap:7px}.brand svg{width:26px;height:26px}.brand b{font-size:1.2rem}.brand i{font-size:.62rem;padding:2px 5px}.pk3 .code{font-size:1.7rem}.pk3 .big{font-size:1.3rem}.segh{flex-direction:column;gap:1px}.sum span{font-size:.62rem}}
+/* v3 : cartes compactes empilées (heure · compétition / équipes / pronostic) */
+.lr.v3{display:block;padding:10px 12px 11px;min-height:0}
+.lr.v3 .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.lr.v3 .meta .g{display:flex;align-items:center;gap:7px;min-width:0}
+.lr.v3 .meta b{font:600 .8rem var(--mono);flex:none}.lr.v3 .meta .cp{font:500 .62rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lr.v3 .meta .dot{margin:0;flex:none}.lr.v3 .meta .pill{font-size:.6rem;padding:2px 8px;flex:none}
+.lr.v3 .bd{display:flex;align-items:center;gap:10px}.lr.v3 .eqs{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.lr.v3 .eq{display:flex;align-items:center;gap:8px;min-width:0;font:500 .92rem/1.2 system-ui;color:var(--mut)}.lr.v3 .eq span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lr.v3 .eq.pk{color:var(--tx);font-weight:650}.lr.v3 .eq .cr,.lr.v3 .eq .ini{width:22px;height:22px;flex:none}.lr.v3 .eq .ini{font-size:.52rem}.lr.v3 .eq.pk .ini{box-shadow:0 0 0 1.5px var(--gold)}
+.lr.v3 .pr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-left:10px;border-left:1px solid var(--line)}.lr.v3 .pr .l1{display:flex;align-items:center;gap:7px}.lr.v3 .pr .l1 b{font:600 1.05rem var(--mono)}.lr.v3 .pr .l2{font:.66rem var(--mono);color:var(--mut);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -292,8 +305,8 @@ function vuePronos(o){
     var dj=el("div","days");jours.forEach(function(j){var b=el("button",j===JOUR?"on":"");b.appendChild(el("span","",jourCourt(gj[j][0].ko)));b.appendChild(el("small","",gj[j].length+" match"+(gj[j].length>1?"s":"")));b.onclick=function(){JOUR=j;render()};dj.appendChild(b)});o.appendChild(dj)}
   o.appendChild(bar);
   if(jours.length){var L=gj[JOUR],top=L[0],cn={"élevée":0,"modérée":0,"faible":0};L.forEach(function(p){if(p.p[p.pick]>top.p[top.pick])top=p;cn[p.niveau]++});
-    var sm=el("div","sum");[["",L.length,"pronostic"+(L.length>1?"s":"")],["e",cn["élevée"],"fiabilité élevée"],["m",cn["modérée"],"modérée"],["",cn["faible"],"faible"]].forEach(function(z){var x=el("div",z[0]);x.appendChild(el("b","",String(z[1])));x.appendChild(el("span","",z[2]));sm.appendChild(x)});o.appendChild(sm);
-    o.appendChild(el("div","jour",JOUR));o.lastChild.appendChild(el("span","cj","match le plus probable en premier"));
+    var sm=el("div","sum");[["",L.length,"pronostic"+(L.length>1?"s":"")],["e",cn["élevée"],"élevée"],["m",cn["modérée"],"modérée"],["",cn["faible"],"faible"]].forEach(function(z){var x=el("div",z[0]);x.appendChild(el("b","",String(z[1])));x.appendChild(el("span","",z[2]));sm.appendChild(x)});o.appendChild(sm);
+    o.appendChild(el("div","jour",JOUR));o.lastChild.appendChild(el("span","cj","le plus probable d’abord"));
     o.appendChild(cartePronos(top));
     L.forEach(function(p){if(p===top)return;o.appendChild(OPEN[cleP(p)]?cartePronos(p,true):lignePronos(p))})}
   var SC=DATA.up.sansCotes||[];if(SC.length){var sc=el("div","card");sc.appendChild(el("h2","","Matchs sans pronostic ("+SC.length+")"));sc.appendChild(el("div","note","Matchs de coupe listés par The Odds API, mais sans cotes françaises complètes à ce stade : aucun pronostic ne peut être calculé. Ils seront analysés dès que les cotes arrivent."));SC.forEach(function(x){var r=el("div","dgl");r.appendChild(el("b","",x.h+" – "+x.a));r.appendChild(el("span","",x.lg+" · "+hf(x.ko)+" · cotes reçues de : "+((x.bk&&x.bk.length)?x.bk.join(", "):"aucun bookmaker")));sc.appendChild(r)});o.appendChild(sc)}
@@ -313,12 +326,10 @@ function blocContexte(p){
   b.appendChild(el("div","note","Source : football-data.org (résultats terminés, classement calculé à partir d’eux)"+(DATA.ctx.t?", mis à jour il y a "+ago(DATA.ctx.t):"")+". Ces informations ne modifient ni le pronostic, ni la fiabilité, ni les statistiques."));
   return b}
 function lignePronos(p){
-  var FR=fraich(p),d=el("div","lr");d.setAttribute("role","button");d.setAttribute("tabindex","0");d.setAttribute("aria-label","Voir le détail : "+p.home+" contre "+p.away);
-  var t=el("div","t",heure(p.ko));if(FR.n!=="actuelle"){var dt0=el("i","dot "+FR.n);dt0.title="Cotes "+FR.n+"s";t.insertBefore(dt0,t.firstChild)}t.appendChild(el("span","",p.coupe?(p.lg||"Coupe"):(p.lc||"")));d.appendChild(t);
-  var cc=el("div","cc");cc.appendChild(crest(CR[p.home]||p.hc||null,p.home));cc.appendChild(crest(CR[p.away]||p.ac||null,p.away));d.appendChild(cc);
-  var m=el("div","mid");m.appendChild(el("b","",p.home+" – "+p.away));m.appendChild(el("span","",pickLabel(p.pick,p.home,p.away)));d.appendChild(m);
-  var r=el("div","rt2"),jl=cj(p,p.pick),r1=el("div","l1"),r2=el("div","l2");r1.appendChild(el("span","code s",codeIssue(p.pick)));r1.appendChild(el("b","",pr(p.p[p.pick],0)));r.appendChild(r1);
-  r2.appendChild(pill(p.niveau));r2.appendChild(el("span","",jl?f(jl.o,2)+" "+jl.bk:"non coté"));r.appendChild(r2);d.appendChild(r);
+  var FR=fraich(p),d=el("div","lr v3");d.setAttribute("role","button");d.setAttribute("tabindex","0");d.setAttribute("aria-label","Voir le détail : "+p.home+" contre "+p.away+", pronostic "+pickLabel(p.pick,p.home,p.away));
+  var mt=el("div","meta"),g=el("div","g");g.appendChild(el("b","",heure(p.ko)));if(FR.n!=="actuelle"){var dt0=el("i","dot "+FR.n);dt0.title="Cotes "+FR.n+"s";g.appendChild(dt0)}g.appendChild(el("span","cp",p.coupe?(p.lg||"Coupe"):(p.lg||p.lc||"")));mt.appendChild(g);mt.appendChild(pill(p.niveau));d.appendChild(mt);
+  var bd=el("div","bd"),eqs=el("div","eqs");[[p.home,"H",p.hc],[p.away,"A",p.ac]].forEach(function(z){var e=el("div","eq"+(p.pick===z[1]?" pk":""));e.appendChild(crest(CR[z[0]]||z[2]||null,z[0]));e.appendChild(el("span","",z[0]));eqs.appendChild(e)});bd.appendChild(eqs);
+  var jl=cj(p,p.pick),r=el("div","pr"),r1=el("div","l1");r1.appendChild(el("span","code s",codeIssue(p.pick)));r1.appendChild(el("b","",pr(p.p[p.pick],0)));r.appendChild(r1);r.appendChild(el("div","l2",jl?f(jl.o,2)+" "+jl.bk:"non coté"));bd.appendChild(r);d.appendChild(bd);
   var go=function(){OPEN[cleP(p)]=1;render()};d.onclick=go;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};return d}
 function cartePronos(p,reduire){
   var c=el("div","card pc"),cout=ecartJ(p,p.pick),FR=fraich(p),pp=p.p[p.pick];

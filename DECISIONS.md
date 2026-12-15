@@ -4,6 +4,7 @@ Le plus récent en haut. Chaque décision est datée. Une règle n'est jamais ch
 
 ## 15/12/2026
 
+- **Cartes compactes v3** : sur une ligne, l'heure, la compétition et la fiabilité ; en dessous, les équipes l'une sous l'autre (l'équipe pronostiquée en gras avec un liseré or), et à droite l'issue, la probabilité et la cote avec son bookmaker. Ajustements pour les petits écrans. Les tests vérifient qu'aucun élément ne déborde à 320, 375 et 390 px (page chargée dans un cadre de largeur exacte, car Chrome sans écran refuse les fenêtres étroites). Seul `index.html` change, et aucun chiffre.
 - **Présentation v2 des Pronostics** (maquette proposée par ChatGPT, adaptée) : sélecteur de jours, résumé du jour, bloc Pronostic / Fiabilité / Probabilité, barre 1/N/2 segmentée, cartes compactes plus lisibles. Ce changement ne touche que l'affichage : les tests vérifient que chaque chiffre affiché est celui du relais. Éléments de la maquette **écartés** :
   - l'onglet « Mes paris » : suivi des paris abandonné le 13/12 ;
   - la « valeur estimée » positive : un pronostic n'est pas une value bet, et l'écart réel à la cote juste est généralement négatif ;
