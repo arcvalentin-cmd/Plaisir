@@ -1,0 +1,31 @@
+# Journal des décisions techniques (Pronos IA)
+
+Le plus récent en haut. Chaque décision est datée. Une règle n'est jamais changée après coup sans une nouvelle entrée ici.
+
+## 15/12/2026
+
+- **Organisation** : Claude développe (code, GitHub, tests, déploiements), ChatGPT audite en lecture seule, Val décide. Chaque évolution importante fait l'objet d'un compte rendu en 7 points qui distingue développé / testé / en production.
+- **Tests de régression** ajoutés (`foot-relais/tests`). Ils couvrent l'empreinte du moteur Value, les calculs, un scénario complet hors ligne, les règles absolues et les calculs du site. Une modification qui change un résultat est signalée avant toute mise en ligne.
+- **Déploiement** : relais et site sont déployés automatiquement depuis GitHub (`main`). La base KV est inscrite par son identifiant dans `wrangler.jsonc`, et `keep_vars` protège les variables Cloudflare. Sans cet identifiant, un déploiement aurait pu créer une base vide.
+- **Bookmakers** : la collecte garde Pinnacle et 5 bookmakers français. En réduire le nombre n'économise aucun crédit (1 crédit par relevé), et ils servent au contrôle de désaccord entre bookmakers. Les cotes **affichées** sont celles de Betclic et Winamax, où l'utilisateur joue. Ce changement ne touche que l'affichage : pronostic, fiabilité, coût et statistiques sont inchangés, et les tests le prouvent.
+- **Taux de réussite** : compte le ticket affiché avant le coup d'envoi (gagnant ou perdant). Le texte de l'Historique a été aligné sur cette règle, qui était déjà celle du calcul.
+- **Correction d'affichage** : « Pas encore enregistré » apparaissait sur des pronostics déjà enregistrés (erreur introduite avec les coupes). C'est corrigé.
+- **Calendrier** : on attend la fin de l'observation 1N2 (environ 100 matchs terminés, 3 à 4 semaines avec les trêves) avant d'ajouter la double chance, les combinés, le « pari plaisir » et l'apprentissage contrôlé.
+- **Coupes** (Copa del Rey, EFL Cup, Coppa Italia, Coupe de France, DFB-Pokal) intégrées à l'historique avec le résultat à 90 min. Si le score de la source est incohérent, rien n'est écrit. Un seul onglet Historique, avec un seul taux de réussite.
+- **Collecte manuelle** (bouton) : au moins 50 crédits restants, 30 min entre deux lancements, 3 lancements par jour.
+
+## 14/12/2026
+
+- Ordre des marchés : 1N2 (observation), puis double chance (vérifier d'abord que de vraies cotes double chance existent et ce qu'elles coûtent), puis plus/moins 2,5 buts. Chaque marché a son propre historique et ses propres statistiques.
+- Bilan 1N2 prévu : réussite attendue par le marché comparée à la réussite observée, stratégies naïves, Brier, comparaison des niveaux, sur les mêmes matchs. Les repères (33 %, 100 matchs, 30 par niveau) servent à réexaminer, jamais à valider automatiquement.
+- Nouvelle interface et bloc Contexte (information seulement).
+
+## 13/12/2026
+
+- Pronos IA en ligne, en **mode observation** : aucun suivi des paris de l'utilisateur, tous les pronostics sont suivis jusqu'au résultat, statistiques séparées selon l'âge des cotes. Code d'accès distinct (`PRONOS_TOKEN`), en lecture seule.
+- Deux relevés de cotes par jour (7 h et 19 h, heure de Paris).
+
+## 12/12/2026
+
+- Protocole statistique **gelé** avant tout résultat réel (`stats.js`, `PROTOCOLE`).
+- Pronos IA séparé de Foot Analyst : indépendance totale du moteur Value, historique immuable (une correction crée une nouvelle version), aucun crédit supplémentaire.
