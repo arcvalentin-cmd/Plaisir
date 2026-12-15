@@ -4,6 +4,13 @@ Le plus récent en haut. Chaque décision est datée. Une règle n'est jamais ch
 
 ## 15/12/2026
 
+- **Présentation v2 des Pronostics** (maquette proposée par ChatGPT, adaptée) : sélecteur de jours, résumé du jour, bloc Pronostic / Fiabilité / Probabilité, barre 1/N/2 segmentée, cartes compactes plus lisibles. Ce changement ne touche que l'affichage : les tests vérifient que chaque chiffre affiché est celui du relais. Éléments de la maquette **écartés** :
+  - l'onglet « Mes paris » : suivi des paris abandonné le 13/12 ;
+  - la « valeur estimée » positive : un pronostic n'est pas une value bet, et l'écart réel à la cote juste est généralement négatif ;
+  - « Probabilités du modèle » : ce sont les probabilités du **marché** (Pinnacle, marge retirée) ;
+  - les deux cotes Betclic **et** Winamax côte à côte : le relais ne fournit que la meilleure des deux par issue, et modifier le relais était exclu ;
+  - les logos des bookmakers : leurs noms sont affichés en texte.
+- **Compteur de crédits** : mis à jour après chaque relevé de coupe. La lecture est validée, jamais plus ancienne que le compteur enregistré, et une hausse dans l'heure est refusée. Le défaut faussait les garde-fous de 100 / 50 crédits.
 - **Heure d'observation des cotes** (proposée par Claude, précisée par ChatGPT, validée par Val) : la documentation de The Odds API définit l'heure du marché (`last_update` du marché) comme la dernière fois où elle a vu la cote. L'heure au niveau du bookmaker est déclarée obsolète. **L'heure de modification chez le bookmaker n'existe pas dans la source.** Un champ distinct `vu` (heure du marché seule, `null` si absente ou invalide, jamais l'heure du bookmaker) est ajouté aux nouveaux pronostics. Il est affiché sur les cartes (« Vue par The Odds API il y a … », avec la précision « pas l'heure de modification »), mais n'est utilisé par aucun calcul, sélection ou filtre. `maj`, le moteur Value et ses données sont inchangés. Le moteur Value (`lib.js`) garde son repli sur l'heure du bookmaker : c'est connu, et on n'y touche pas pendant l'observation.
 - **État de production** (Aide) : site et relais comparés à GitHub, version Cloudflare, dernier passage, collecte, audit et crédits. Chaque ligne cite sa source, et une valeur inconnue est affichée « indisponible ».
 - **Tests renforcés** : 9 combinaisons Betclic / Winamax, empreinte de `stats.js`, ancien pronostic jamais réécrit, affichage réel du site dans un navigateur.
