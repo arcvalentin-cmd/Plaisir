@@ -386,7 +386,22 @@ function vueAide(o){
    ["shield","L’écart estimé à la cote juste","Différence théorique entre la meilleure cote française et la cote juste estimée (marge retirée). « − 6 % » signifie qu’à long terme, cette cote rapporte en moyenne 6 % de moins que la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."],
    ["chart","L’historique","Chaque pronostic est enregistré par le relais avant le match, même si tu n’ouvres pas l’appli, puis jamais modifié ni supprimé. Le résultat réel est ajouté après le match."],
    ["eye","Aucun pari","Cette appli n’enregistre aucun pari et ne parie jamais à ta place : elle observe et conserve ce que l’IA a proposé."]].forEach(function(z){var r=el("div","hp"),i=el("div","ib");i.appendChild(ic(z[0],18));r.appendChild(i);var x=el("div");x.appendChild(el("b","",z[1]));x.appendChild(el("div","note",z[2]));r.appendChild(x);c.appendChild(r)});
-  o.appendChild(c);carteDiag(o)}
+  o.appendChild(c);carteDiag(o);carteAF(o)}
+var AFD={etat:"repos",d:null,err:null};
+function carteAF(o){var c=el("div","card");c.appendChild(el("h2","","Tester la source des résultats de coupes"));
+  c.appendChild(el("div","note","Vérifie la clé API-Football et montre, pour chaque coupe, les derniers matchs terminés avec le score à 90 minutes, les prolongations et les tirs au but. Utilise environ 11 requêtes sur les 100 du jour, aucun crédit Odds API."));
+  var b=el("button","",AFD.etat==="cours"?"Test en cours…":"Tester la clé API-Football");b.disabled=AFD.etat==="cours";b.onclick=async function(){AFD.etat="cours";AFD.err=null;render();try{AFD.d=await api("/api/pronos/diagnostic-af")}catch(e){AFD.err=e.message}AFD.etat="repos";render()};c.appendChild(b);
+  if(AFD.err)c.appendChild(el("div","note ko","Impossible : "+AFD.err));
+  var d=AFD.d;if(d){var q=el("div","dg");
+    if(d.erreur)q.appendChild(el("div","note ko",d.erreur));
+    else{q.appendChild(el("div","note","Offre : "+(d.compte&&d.compte.offre||"?")+" · requêtes du jour : "+(d.compte&&d.compte.requetes||"?")+" · saison "+d.saison+(d.compte&&d.compte.erreurs?" · erreurs : "+JSON.stringify(d.compte.erreurs):"")));
+      (d.coupes||[]).forEach(function(l){var r=el("div","dgl");r.appendChild(el("b","",l.nom+(l.id?" (id "+l.id+")":" : introuvable")));
+        if(!l.id&&l.candidats)r.appendChild(el("span","","Candidats : "+l.candidats.map(function(x){return x.nom+" ("+x.pays+", "+x.type+")"}).join(" ; ")));
+        if(l.erreur)r.appendChild(el("span","ko",l.erreur));
+        if(l.id&&!l.matchs.length)r.appendChild(el("span","","Aucun match terminé renvoyé."));
+        (l.matchs||[]).forEach(function(m){r.appendChild(el("i","",m.h+" – "+m.a+" · "+m.statut+" · 90 min "+m.score90+" · final "+m.final+(m.prolong?" · prolongations "+m.prolong:"")+(m.tab?" · t.a.b. "+m.tab:"")))});q.appendChild(r)})}
+    c.appendChild(q)}
+  o.appendChild(c)}
 var DIAG={etat:"repos",d:null,err:null};
 function hf(iso){var d=new Date(iso);return d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function carteDiag(o){var c=el("div","card");c.appendChild(el("h2","","Vérifier les données reçues"));
