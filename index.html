@@ -141,6 +141,7 @@ details.card>summary{color:var(--gold);margin-bottom:8px}
 .seg{display:flex;gap:3px;height:28px}.seg div{min-width:68px;flex-basis:0;padding:0 4px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:600 .74rem var(--mono);color:var(--mut);background:rgba(255,255,255,.07);white-space:nowrap}.seg div.k{background:linear-gradient(90deg,#c99a35,var(--gold));color:#1a1405}
 .lr .rt2{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}.lr .rt2 .l1{display:flex;align-items:center;gap:6px}.lr .rt2 .l1 b{font:600 .92rem var(--mono);color:var(--tx)}
 .code.s{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 5px;border-radius:8px;border:1px solid rgba(226,182,79,.6);color:var(--gold);font:700 .95rem var(--serif);background:rgba(226,182,79,.08)}
+.hrow .hx{display:flex;align-items:center;flex-wrap:wrap;gap:6px 7px;font-size:.78rem;flex:1;min-width:0}.hrow .hx .hl{color:var(--tx)}.hrow .hx b{font:600 .82rem var(--mono)}.hrow .hx .code.s{min-width:22px;height:22px;font-size:.8rem;border-radius:6px}.hrow .hx .pill{font-size:.58rem;padding:2px 7px}
 .lr .rt2 .l2{display:flex;align-items:center;gap:6px;font:.66rem var(--mono);color:var(--mut)}.lr .rt2 .pill{font-size:.6rem;padding:2px 7px}
 </style>
 </head>
@@ -379,7 +380,7 @@ function vueHisto(o){
   o.appendChild(c);
   var sts=el("div","stats");[["Brier",g.n?f(g.brier,3):"–","0,667 = au hasard"],["Terminés",g.n+" / "+B.total,(B.total-B.resolus)+" en attente"]].forEach(function(z){var s=el("div","stat");s.appendChild(el("small","",z[0]));s.appendChild(el("b","",z[1]));s.appendChild(el("span","",z[2]));sts.appendChild(s)});o.appendChild(sts);
   var cl=el("div","card");cl.appendChild(el("h2","","Calibration"));cl.appendChild(el("div","note","Trait blanc = probabilité annoncée ; barre colorée = réussite observée."));
-  ["élevée","modérée","faible"].forEach(function(gn){var x=B.parNiveau[gn],w=el("div","cal"),h=el("div","h");h.appendChild(lvEl(gn,true));h.appendChild(el("span","",x.ok+"/"+x.n+" terminés"+(x.n<30?" · trop peu pour conclure":"")));w.appendChild(h);
+  ["élevée","modérée","faible"].forEach(function(gn){var x=B.parNiveau[gn],w=el("div","cal"),h=el("div","h");h.appendChild(pill(gn));h.appendChild(el("span","",x.ok+"/"+x.n+" terminés"+(x.n<30?" · trop peu pour conclure":"")));w.appendChild(h);
     var tr=el("div","tr"),i=el("i");i.style.width=(x.n?x.taux*100:0)+"%";i.style.background=gn==="élevée"?"var(--ok)":(gn==="modérée"?"var(--gold)":"var(--ko)");tr.appendChild(i);if(x.n){var u=el("u");u.style.left="calc("+x.probMoy*100+"% - 1px)";tr.appendChild(u)}w.appendChild(tr);
     var ft=el("div","f");ft.appendChild(el("span","",x.n?"Observé "+pr(x.taux,0):"Observé –"));ft.appendChild(el("span","",x.n?"Annoncé "+pr(x.probMoy,0):"Annoncé –"));w.appendChild(ft);cl.appendChild(w)});
   cl.appendChild(el("div","note",B.provisoire?"Provisoire : au moins un niveau a moins de 30 pronostics terminés. Aucune conclusion à tirer avant.":(B.ordreOk?"Les niveaux se suivent dans le bon ordre (élevée > modérée > faible).":"Attention : les niveaux ne se suivent pas dans l’ordre attendu, la fiabilité affichée n’est pas démontrée.")));
@@ -406,9 +407,10 @@ function vueHisto(o){
   var JC={};R.forEach(function(r){var k=jourLabel(r.ko);JC[k]=JC[k]||{g:0,p:0,a:0};JC[k][cat(r)]++});
   var cur="";RF.slice(0,HLIM).forEach(function(r){var rs=res[r.id],j=jourLabel(r.ko);
     if(j!==cur){cur=j;var jh=el("div","jour",j),jc=JC[j],cj=el("span","cj");if(jc.g)cj.appendChild(el("span","g","✓ "+jc.g+" "));if(jc.p)cj.appendChild(el("span","p","✗ "+jc.p+" "));if(jc.a)cj.appendChild(el("span","a","· "+jc.a+" en attente"));jh.appendChild(cj);jh.style.marginTop=cur===jourLabel(R[0].ko)?"0":"14px";L.appendChild(jh)}
-    var d=el("div","hrow "+cat(r));var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.insertBefore(el("span","mu hh",heure(r.ko)),ml.firstChild);d.appendChild(ml);
+    var d=el("div","hrow "+cat(r));var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.style.flex="1";ml.style.minWidth="0";ml.insertBefore(el("span","mu hh",heure(r.ko)),ml.firstChild);var l1=el("div","row l1");l1.style.margin="0";l1.appendChild(ml);d.appendChild(l1);
     var tg=rs?(rs.k===r.pick?el("span","tag ok","✓ "+rs.score):el("span","tag ko","✗ "+rs.score)):el("span","tag","en attente");tg.style.margin="0";tg.style.whiteSpace="nowrap";
-    var l2=el("div","row l2");l2.appendChild(el("div","sm mu",pickLabel(r.pick,r.h,r.a)+" · "+NIVL[r.nv]+" · "+pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])+" · cote "+(r.oj?f(r.oj,2)+" "+r.bj:f(r.o,2))));l2.appendChild(tg);d.appendChild(l2);
+    var l2=el("div","row l2"),hx=el("div","hx");hx.appendChild(el("span","code s",codeIssue(r.pick)));hx.appendChild(el("span","hl",pickLabel(r.pick,r.h,r.a)));hx.appendChild(pill(NIVL[r.nv]));hx.appendChild(el("b","",pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])));hx.appendChild(el("span","mu","cote "+(r.oj?f(r.oj,2)+" "+r.bj:f(r.o,2))));
+    l1.appendChild(tg);l2.appendChild(hx);d.appendChild(l2);
     if(rs&&rs.k!==r.pick)d.appendChild(el("div","sm reel","Résultat réel : "+pickLabel(rs.k,r.h,r.a)));
     if(r.fc&&r.fc!=="a")d.appendChild(el("div","sm "+(r.fc==="n"?"wr":"ko2"),"Généré sur des cotes "+FCL[r.fc]+(r.fc==="n"?" (12 à 30 h)":(r.fc==="p"?" (plus de 30 h)":""))+" : suivi jusqu’au résultat, statistiques séparées."));
     if(r.nver>1)d.appendChild(el("div","sm mu","Version "+r.ver+" sur "+r.nver+(r.corr?" · correction : "+r.corr:"")));
@@ -423,6 +425,8 @@ function vueAide(o){
   var c=el("div","card");c.appendChild(el("h2","","Comment ça marche"));
   [["target","Le pronostic","Pour chaque match des 72 prochaines heures, l’IA retient l’issue la plus probable selon les cotes de Pinnacle, marge retirée. C’est une lecture du marché, pas une certitude."],
    ["layers","La fiabilité (provisoire)","Elle part de la probabilité (élevée dès 60 %, modérée dès 45 %) et baisse si le modèle de buts n’est pas d’accord, si les bookmakers divergent, s’ils sont trop peu nombreux ou si le match est très serré. Elle n’est pas validée : l’onglet Historique dira si « élevée » réussit vraiment plus souvent."],
+   ["target","1 · N · 2","« 1 » = victoire de l’équipe à domicile, « N » = match nul, « 2 » = victoire de l’équipe à l’extérieur. La barre segmentée montre les trois probabilités du marché ; l’issue choisie est en or."],
+   ["layers","Les cotes affichées","Ce sont les meilleures cotes de Betclic et Winamax, là où tu joues. Les probabilités et la fiabilité, elles, sont calculées avec cinq bookmakers français et Pinnacle. « Non coté » : ni Betclic ni Winamax ne proposent cette issue. « Vue par The Odds API il y a… » : dernière fois que The Odds API a observé la cote, pas l’heure de sa modification chez le bookmaker."],
    ["clock","L’âge des cotes","Jusqu’à 12 h : actuelles. De 12 h à 30 h : anciennes, à revérifier chez le bookmaker. Au-delà : périmées, rangées à part mais enregistrées et suivies dans l’historique avec ce statut."],
    ["shield","L’écart estimé à la cote juste","Différence théorique entre la meilleure cote Betclic / Winamax et la cote juste estimée (marge retirée). « − 6 % » signifie qu’à long terme, cette cote rapporte en moyenne 6 % de moins que la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."],
    ["chart","L’historique","Chaque pronostic est enregistré par le relais avant le match, même si tu n’ouvres pas l’appli, puis jamais modifié ni supprimé. Le résultat réel est ajouté après le match."],
