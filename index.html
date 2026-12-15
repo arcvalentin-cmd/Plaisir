@@ -253,6 +253,10 @@ function gauge(pc){var g=el("div","gauge"),r=28,C=2*Math.PI*r,v=Math.max(0,Math.
   g.innerHTML='<svg width="66" height="66" viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="'+r+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="33" cy="33" r="'+r+'" fill="none" stroke="#e2b64f" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(C*v).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 33 33)"/></svg><div>'+Math.round(v*100)+'<small>%</small></div>';return g}
 var OPEN={};
 function cleP(p){return p.ko+"|"+p.home+"|"+p.away}
+// Cote affichée : meilleure cote Betclic / Winamax (champ « jouable » du relais). null = ni Betclic ni Winamax ne cotent cette issue.
+// Ancien format sans « jouable » : meilleure cote française. Affichage seulement : pronostic, fiabilité et statistiques n’en dépendent pas.
+function cj(p,k){if(p.jouable)return p.jouable[k]?{o:p.jouable[k].o,bk:p.jouable[k].bk}:null;var b=p.best[k];return b?{o:b.o,bk:String(b.bk).replace(/\s*\(FR\)/,"")}:null}
+function ecartJ(p,k){var j=cj(p,k);return j?1-p.p[k]*j.o:null}
 function pickCourt(p){return p.pick==="H"?p.home:(p.pick==="A"?p.away:"Match nul")}
 function vuePronos(o){
   var U=DATA.up.upcoming;
@@ -287,41 +291,42 @@ function lignePronos(p){
   var t=el("div","t",heure(p.ko));if(FR.n!=="actuelle"){var dt0=el("i","dot "+FR.n);dt0.title="Cotes "+FR.n+"s";t.insertBefore(dt0,t.firstChild)}t.appendChild(el("span","",p.coupe?(p.lg||"Coupe"):(p.lc||"")));d.appendChild(t);
   var cc=el("div","cc");cc.appendChild(crest(CR[p.home]||p.hc||null,p.home));cc.appendChild(crest(CR[p.away]||p.ac||null,p.away));d.appendChild(cc);
   var m=el("div","mid");m.appendChild(el("span","",p.home+" – "+p.away));m.appendChild(el("b","",pickCourt(p)));d.appendChild(m);
-  var r=el("div","rt");r.appendChild(el("b","",f(p.best[p.pick].o,2)));var s=el("span");s.appendChild(lvMini(p.niveau));s.appendChild(document.createTextNode(pr(p.p[p.pick],0)));r.appendChild(s);d.appendChild(r);
+  var r=el("div","rt"),jl=cj(p,p.pick);r.appendChild(el("b","",jl?f(jl.o,2):"–"));var s=el("span");s.appendChild(lvMini(p.niveau));s.appendChild(document.createTextNode(pr(p.p[p.pick],0)));r.appendChild(s);d.appendChild(r);
   var go=function(){OPEN[cleP(p)]=1;render()};d.onclick=go;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};return d}
 function cartePronos(p,reduire){
-  var c=el("div","card pc"),cout=p.cout[p.pick],FR=fraich(p),pp=p.p[p.pick];
+  var c=el("div","card pc"),cout=ecartJ(p,p.pick),FR=fraich(p),pp=p.p[p.pick];
   var hd=el("div","hd");hd.appendChild(el("b","",heure(p.ko)));var lt=el("span","lg");var e1=emb(CR["§"+p.lc]||p.em);if(e1)lt.appendChild(e1);lt.appendChild(document.createTextNode(p.lg));hd.appendChild(lt);c.appendChild(hd);
   var tm=el("div","teams");[[p.home,"H"],[p.away,"A"]].forEach(function(z,i){if(i)tm.appendChild(el("div","vs","VS"));var t=el("div","tm"+(p.pick===z[1]?" pk":""));t.appendChild(crest(CR[z[0]]||(z[1]==="H"?p.hc:p.ac)||null,z[0]));t.appendChild(el("span","",z[0]));var cxm=DATA.ctx&&DATA.ctx.matchs&&DATA.ctx.matchs[p.id],cz=cxm&&cxm[i?"a":"h"];if(cz&&cz.f&&cz.f.length){var mf=el("div","mf");cz.f.forEach(function(v,k){mf.appendChild(el("i",v+(k===cz.f.length-1?" last":""),v))});mf.title="Forme : du plus ancien (gauche) au dernier match (droite)";t.appendChild(mf)}tm.appendChild(t)});c.appendChild(tm);
   var mn=el("div","main"),tx=el("div","tx");tx.appendChild(el("span","kick","PRONOSTIC IA"));tx.appendChild(el("b","",pickLabel(p.pick,p.home,p.away)));tx.appendChild(lvEl(p.niveau));mn.appendChild(tx);mn.appendChild(gauge(pp));c.appendChild(mn);
   var pb=el("div"),bb=el("div","pb"),pl=el("div","pl");["H","D","A"].forEach(function(k){var i=el("i",k===p.pick?"k":"");i.style.flex=Math.max(p.p[k],.01)+" 1 0";bb.appendChild(i);var s=el("span",k===p.pick?"k":"",pr(p.p[k],0));s.style.flex=Math.max(p.p[k],.01)+" 1 0";s.style.textAlign=k==="H"?"left":(k==="A"?"right":"center");pl.appendChild(s)});pb.appendChild(bb);pb.appendChild(pl);c.appendChild(pb);
   c.appendChild(tuilesCotes(p));
-  var ft=el("div","foot"),e=el("span","e","Écart estimé à la cote juste");e.appendChild(el("b","",(cout>=0?"− ":"+ ")+pr(Math.abs(cout),1)));ft.appendChild(e);
+  var ft=el("div","foot"),e=el("span","e","Écart estimé à la cote juste");e.appendChild(el("b","",cout==null?"– (non coté chez Betclic / Winamax)":(cout>=0?"− ":"+ ")+pr(Math.abs(cout),1)));ft.appendChild(e);
   ft.appendChild(el("div","fr "+FR.n,FR.age==null?"Âge des cotes inconnu : ne pas considérer comme actuel.":"Cotes relevées il y a "+agePrecis(FR.age)+" · "+(FR.n==="actuelle"?"actuelles":(FR.n==="ancienne"?"anciennes : vérifie la cote chez le bookmaker":"PÉRIMÉES : avis non actualisé"))));c.appendChild(ft);
   var d=el("details");d.appendChild(el("summary","","Détails"));
   var cxb=blocContexte(p);if(cxb)d.appendChild(cxb);
   if(p.initial&&(p.initial.pick!==p.pick||NIVL[p.initial.nv]!==p.niveau))d.appendChild(el("div","note","Avis initial publié il y a "+ago(p.initial.t)+" : "+pickLabel(p.initial.pick,p.home,p.away)+" ("+NIVL[p.initial.nv]+"). C’est lui qui compte dans l’historique."));
   else if(p.initial)d.appendChild(el("div","rec ok","✓ Enregistré dans l’historique il y a "+ago(p.initial.t)+"."));
-  if(p.coupe)d.appendChild(el("div","rec","Coupe : enregistrée dans l’historique avec les autres matchs. Le résultat pris en compte est le score à 90 minutes, sans prolongations ni tirs au but."));
   else d.appendChild(el("div","rec","Pas encore enregistré dans l’historique : ce sera fait automatiquement."));
+  if(p.coupe)d.appendChild(el("div","rec","Coupe : le résultat pris en compte dans l’historique est le score à 90 minutes, sans prolongations ni tirs au but."));
   if(p.initial&&p.initial.p){var ik=p.pick==="H"?0:(p.pick==="D"?1:2),pi=p.initial.p[ik],same=p.initial.pick===p.pick&&Math.round(pi*100)===Math.round(pp*100);
     var bp=el("div","probs");
     var l1=el("div","kv2");l1.appendChild(el("span","","Probabilité actuelle (recalculée avec les cotes du moment)"));l1.appendChild(el("b","",pr(pp,0)));bp.appendChild(l1);
     var l2=el("div","kv2 orig");l2.appendChild(el("span","","Probabilité enregistrée à l’origine : valeur de l’historique et des statistiques"+(p.initial.pick!==p.pick?" (pour « "+pickLabel(p.initial.pick,p.home,p.away)+" »)":"")));l2.appendChild(el("b","",pr(pi,0)));bp.appendChild(l2);
     if(!same)bp.appendChild(el("div","note","L’écart vient de la mise à jour des cotes : l’historique garde toujours la valeur d’origine."));d.appendChild(bp)}
-  if(p.moinsCher!==p.pick){var m=p.best[p.moinsCher];d.appendChild(el("div","note","Cote la plus proche de la cote juste : "+pickLabel(p.moinsCher,p.home,p.away)+" à "+f(m.o,2)+" ("+m.bk+"), écart estimé "+(p.cout[p.moinsCher]>=0?"− ":"+ ")+pr(Math.abs(p.cout[p.moinsCher]),1)+"."))}
+  var mc=null;["H","D","A"].forEach(function(k){var e=ecartJ(p,k);if(e!=null&&(mc===null||e<ecartJ(p,mc)))mc=k});
+  if(mc&&mc!==p.pick){var m=cj(p,mc);d.appendChild(el("div","note","Cote la plus proche de la cote juste chez Betclic / Winamax : "+pickLabel(mc,p.home,p.away)+" à "+f(m.o,2)+" ("+m.bk+"), écart estimé "+(ecartJ(p,mc)>=0?"− ":"+ ")+pr(Math.abs(ecartJ(p,mc)),1)+"."))}
   d.appendChild(el("div","note","Pourquoi ce niveau :"));var ul=el("ul","rs");p.raisons.forEach(function(x){ul.appendChild(el("li","",x))});d.appendChild(ul);
   if(p.pm)d.appendChild(el("div","note","Second avis (modèle de buts) : "+pr(p.pm.H)+" / "+pr(p.pm.D)+" / "+pr(p.pm.A)));
-  d.appendChild(el("div","note","Écart estimé à la cote juste : différence théorique entre la meilleure cote française et la cote « juste » estimée (marge de Pinnacle retirée). Un signe « − » veut dire que la cote est inférieure à la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."));
-  d.appendChild(el("div","note","Source : "+p.sources.ref+(p.sources.pinMaj?" · cote Pinnacle mise à jour à "+new Date(p.sources.pinMaj).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"")+" · "+p.sources.bookmakers.length+" bookmakers français."));
+  d.appendChild(el("div","note","Écart estimé à la cote juste : différence théorique entre la meilleure cote Betclic / Winamax et la cote « juste » estimée (marge de Pinnacle retirée). Un signe « − » veut dire que la cote est inférieure à la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."));
+  d.appendChild(el("div","note","Source : "+p.sources.ref+(p.sources.pinMaj?" · cote Pinnacle mise à jour à "+new Date(p.sources.pinMaj).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"")+" · probabilités et fiabilité calculées avec "+p.sources.bookmakers.length+" bookmakers français ; cotes affichées : Betclic et Winamax (là où tu joues)."));
   c.appendChild(d);
   if(reduire){var rb=el("button","red","Réduire");rb.onclick=function(){delete OPEN[cleP(p)];render()};c.appendChild(rb)}
   c.style.marginTop="8px";return c}
 function tuilesCotes(p){
   var w=el("div","odds");
   [["H",p.home],["D","Nul"],["A",p.away]].forEach(function(z){
-    var b=p.best[z[0]],t=el("div","ot"+(z[0]===p.pick?" sel":""));
-    t.appendChild(el("span","on",z[1]));t.appendChild(el("b","ov",f(b.o,2)));t.appendChild(el("span","ob",String(b.bk).replace(/\s*\(FR\)/,"")));w.appendChild(t)});
+    var b=cj(p,z[0]),t=el("div","ot"+(z[0]===p.pick?" sel":""));
+    t.appendChild(el("span","on",z[1]));t.appendChild(el("b","ov",b?f(b.o,2):"–"));t.appendChild(el("span","ob",b?b.bk:"non coté"));w.appendChild(t)});
   return w}
 function kv(a,b){var d=el("div","kv");d.appendChild(el("span","",a));d.appendChild(el("b","",b));return d}
 
@@ -368,7 +373,7 @@ function vueHisto(o){
     if(j!==cur){cur=j;var jh=el("div","jour",j),jc=JC[j],cj=el("span","cj");if(jc.g)cj.appendChild(el("span","g","✓ "+jc.g+" "));if(jc.p)cj.appendChild(el("span","p","✗ "+jc.p+" "));if(jc.a)cj.appendChild(el("span","a","· "+jc.a+" en attente"));jh.appendChild(cj);jh.style.marginTop=cur===jourLabel(R[0].ko)?"0":"14px";L.appendChild(jh)}
     var d=el("div","hrow "+cat(r));var ml=matchLine(r.h,r.a,"hl");ml.style.color="var(--tx)";ml.insertBefore(el("span","mu hh",heure(r.ko)),ml.firstChild);d.appendChild(ml);
     var tg=rs?(rs.k===r.pick?el("span","tag ok","✓ "+rs.score):el("span","tag ko","✗ "+rs.score)):el("span","tag","en attente");tg.style.margin="0";tg.style.whiteSpace="nowrap";
-    var l2=el("div","row l2");l2.appendChild(el("div","sm mu",pickLabel(r.pick,r.h,r.a)+" · "+NIVL[r.nv]+" · "+pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])+" · cote "+f(r.o,2)));l2.appendChild(tg);d.appendChild(l2);
+    var l2=el("div","row l2");l2.appendChild(el("div","sm mu",pickLabel(r.pick,r.h,r.a)+" · "+NIVL[r.nv]+" · "+pr(r.p[r.pick==="H"?0:(r.pick==="D"?1:2)])+" · cote "+(r.oj?f(r.oj,2)+" "+r.bj:f(r.o,2))));l2.appendChild(tg);d.appendChild(l2);
     if(rs&&rs.k!==r.pick)d.appendChild(el("div","sm reel","Résultat réel : "+pickLabel(rs.k,r.h,r.a)));
     if(r.fc&&r.fc!=="a")d.appendChild(el("div","sm "+(r.fc==="n"?"wr":"ko2"),"Généré sur des cotes "+FCL[r.fc]+(r.fc==="n"?" (12 à 30 h)":(r.fc==="p"?" (plus de 30 h)":""))+" : suivi jusqu’au résultat, statistiques séparées."));
     if(r.nver>1)d.appendChild(el("div","sm mu","Version "+r.ver+" sur "+r.nver+(r.corr?" · correction : "+r.corr:"")));
@@ -384,7 +389,7 @@ function vueAide(o){
   [["target","Le pronostic","Pour chaque match des 72 prochaines heures, l’IA retient l’issue la plus probable selon les cotes de Pinnacle, marge retirée. C’est une lecture du marché, pas une certitude."],
    ["layers","La fiabilité (provisoire)","Elle part de la probabilité (élevée dès 60 %, modérée dès 45 %) et baisse si le modèle de buts n’est pas d’accord, si les bookmakers divergent, s’ils sont trop peu nombreux ou si le match est très serré. Elle n’est pas validée : l’onglet Historique dira si « élevée » réussit vraiment plus souvent."],
    ["clock","L’âge des cotes","Jusqu’à 12 h : actuelles. De 12 h à 30 h : anciennes, à revérifier chez le bookmaker. Au-delà : périmées, rangées à part mais enregistrées et suivies dans l’historique avec ce statut."],
-   ["shield","L’écart estimé à la cote juste","Différence théorique entre la meilleure cote française et la cote juste estimée (marge retirée). « − 6 % » signifie qu’à long terme, cette cote rapporte en moyenne 6 % de moins que la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."],
+   ["shield","L’écart estimé à la cote juste","Différence théorique entre la meilleure cote Betclic / Winamax et la cote juste estimée (marge retirée). « − 6 % » signifie qu’à long terme, cette cote rapporte en moyenne 6 % de moins que la cote juste. C’est un écart théorique, pas un bénéfice ni une perte garantis."],
    ["chart","L’historique","Chaque pronostic est enregistré par le relais avant le match, même si tu n’ouvres pas l’appli, puis jamais modifié ni supprimé. Le résultat réel est ajouté après le match."],
    ["eye","Aucun pari","Cette appli n’enregistre aucun pari et ne parie jamais à ta place : elle observe et conserve ce que l’IA a proposé."]].forEach(function(z){var r=el("div","hp"),i=el("div","ib");i.appendChild(ic(z[0],18));r.appendChild(i);var x=el("div");x.appendChild(el("b","",z[1]));x.appendChild(el("div","note",z[2]));r.appendChild(x);c.appendChild(r)});
   o.appendChild(c);carteDiag(o);carteAF(o)}
