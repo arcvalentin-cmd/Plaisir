@@ -5,6 +5,7 @@ Le plus récent en haut. Chaque décision est datée. Une règle n'est jamais ch
 ## 18/12/2026
 
 - **Direction graphique C** (« hybride premium et technologique »), validée sur maquette : bleu nuit, or pour l'essentiel, blanc cassé pour le texte, vert / orange / rouge pour les niveaux de fiabilité. Intégration en 4 étapes sur la branche `ui-direction-c`, chacune auditée avant la suivante ; rien n'arrive sur `main` sans accord explicite.
+- **Étape 3, écran Pronostics** : en-tête avec le compteur des 100 matchs (lu dans le même bilan que l'Historique, calculé une fois par chargement par `bilanHisto()` ; `bilan()` inchangée), onglets en bas d'écran, cartes compactes de la maquette (libellé de l'issue, barre 1/N/2 avec les mêmes valeurs que la carte détaillée), toutes les zones tactiles de l'écran Pronostics à 44 px au moins. Toutes les fonctions existantes de l'écran sont conservées (match le plus probable en tête, résumé du jour, carte détaillée, avis initial, écart à la cote juste, matchs sans pronostic, avis non actualisés, confirmation avant collecte).
 - **Étape 2, fondations visuelles** : polices Sora et Inter copiées dans le dépôt (`fonts/`, licence OFL), variables de couleur, logo C, bibliothèque d'icônes, icônes de l'écran d'accueil, pastilles de fiabilité à barres, pastille commune pour les blasons, Historique et Aide aux nouvelles couleurs. Aucune fonction de calcul ou d'accès ne change ; le socle de tests de l'étape 1 compare chaque valeur affichée avec la version `5e10e84`.
 
 ## 15/12/2026

@@ -163,16 +163,60 @@ details.card>summary{color:var(--gold);margin-bottom:8px}
 .lr.v3 .eq{display:flex;align-items:center;gap:8px;min-width:0;font:500 .92rem/1.2 var(--sans);color:var(--mut)}.lr.v3 .eq span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lr.v3 .eq.pk{color:var(--tx);font-weight:650}.lr.v3 .eq .cr,.lr.v3 .eq .ini{width:22px;height:22px;flex:none}.lr.v3 .eq .cr{padding:3px}.lr.v3 .eq .ini{font-size:.52rem}.lr.v3 .eq.pk .ini{box-shadow:0 0 0 1.5px var(--gold)}
 .lr.v3 .pr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-left:10px;border-left:1px solid var(--line)}.lr.v3 .pr .l1{display:flex;align-items:center;gap:7px}.lr.v3 .pr .l1 b{font:600 1.05rem var(--mono)}.lr.v3 .pr .l2{font:.66rem var(--mono);color:var(--mut);white-space:nowrap}
+/* v4 : direction C, écran Pronostics (affichage seulement) */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.top{gap:10px;padding:max(12px,env(safe-area-inset-top)) 0 10px}
+.brand{min-width:0}.wmc{display:flex;flex-direction:column;gap:4px;min-width:0}.wmc .chip{align-self:flex-start;font-size:.56rem;padding:2px 7px;letter-spacing:.09em}
+.cpt{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border:1px solid rgba(226,182,79,.3);border-radius:999px;background:rgba(226,182,79,.06)}
+.cpt svg{display:block;flex:none}.cpt .cw{display:flex;flex-direction:column;line-height:1.15}.cpt .ct b{font:600 .82rem var(--sans)}.cpt .ct i{font:500 .82rem var(--sans);font-style:normal;color:var(--dim)}.cpt small{font-size:.62rem;color:var(--mut)}
+.maj{padding:6px 6px 6px 12px;align-items:center;font-size:.74rem;border-radius:14px}.maj details.majd summary{min-height:44px;display:flex;align-items:center;font-size:.72rem;color:var(--mut)}
+.maj button{height:44px;padding:0 14px;border-radius:12px;color:var(--gold);font-weight:500}
+.coll button.disc{height:44px;padding:0 14px;font-size:.78rem;border-radius:12px;color:var(--mut)}
+.coll .cb button{min-height:44px}
+.nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:596px;margin:0 auto;z-index:6;height:62px;padding:5px;border-radius:20px;background:rgba(15,26,46,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.nav button{height:52px;flex-direction:column;gap:3px;font-size:.7rem;border-radius:15px}.nav button .ic svg{width:21px;height:21px}
+.nav button.on{background:rgba(226,182,79,.12);color:var(--gold);box-shadow:none;font-weight:600}
+.days{gap:8px;margin:2px 0 10px}.days button{flex:1 0 auto;min-width:76px;min-height:56px;padding:6px 10px;border-radius:14px;gap:3px;font:500 .8rem var(--sans)}.days button small{font:400 .68rem var(--sans)}
+.chips button{height:44px}
+.chips.fil{gap:3px;padding:3px;border-radius:14px;background:#0b1324;border:1px solid var(--line);margin:0 0 4px}
+.chips.fil button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;white-space:nowrap;padding:0 4px}.chips.fil button.on{background:var(--card2);color:var(--tx);border:0}
+.chips.fil svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+.chips.fil button:nth-child(2) svg,.chips.fil button:nth-child(3) svg{stroke-width:2.4}.chips.fil button:nth-child(2) svg path{stroke:rgba(238,233,221,.25)}.chips.fil button:nth-child(2) svg path:nth-child(-n+2){stroke:var(--wa)}.chips.fil button:nth-child(3) svg path{stroke:var(--ok)}
+.sum{border-radius:16px}.sum b{font:600 1.2rem var(--sans)}.sum span{font-size:.68rem}
+.jour{font:500 .68rem var(--sans);letter-spacing:.12em;margin:22px 4px 10px}.jour .cj{font:500 .72rem var(--sans);letter-spacing:0;color:var(--dim)}
+/* carte compacte (maquette v2) */
+.lr.v3{padding:15px 16px 14px;border-radius:20px;margin-top:12px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;gap:13px}
+.lr.v3:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.lr.v3 .meta{margin:0;min-height:24px}.lr.v3 .meta .g{flex-wrap:wrap;row-gap:2px}.lr.v3 .meta b{font:600 .82rem var(--sans)}.lr.v3 .meta .cp{font:500 .66rem var(--sans);letter-spacing:.09em;color:var(--dim)}
+.lr.v3 .meta .pill{font-size:.7rem;padding:3px 9px 3px 7px}
+.lr.v3 .bd{gap:12px}.lr.v3 .eqs{flex:1 0 min(56%,160px);gap:8px}
+.lr.v3 .eq{gap:9px;font:400 .95rem/1.25 var(--sans);color:var(--mut);min-height:30px}.lr.v3 .eq.pk{font-weight:600;color:var(--tx)}
+.lr.v3 .eq span{white-space:normal;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:break-word}
+.lr.v3 .eq .cr,.lr.v3 .eq .ini{width:30px;height:30px}.lr.v3 .eq .cr{padding:4px}.lr.v3 .eq .ini{font-size:.6rem}.lr.v3 .eq.pk .ini,.lr.v3 .eq.pk .cr{box-shadow:inset 0 0 0 1px rgba(238,233,221,.14),0 0 0 1.5px var(--gold)}
+.lr.v3 .pr{flex:0 1 auto;min-width:0;gap:4px;padding-left:12px}.lr.v3 .pr .l1{gap:7px}.lr.v3 .pr .l1 b{font:600 1.6rem/1 var(--sans);letter-spacing:-.02em;white-space:nowrap}
+.lr.v3 .pr .code.s{min-width:26px;height:26px;font-size:.82rem}
+.lr.v3 .pr .lb{font-size:.72rem;line-height:1.25;color:var(--mut);text-align:right}.lr.v3 .pr .l2{font:400 .68rem/1.25 var(--sans);color:var(--dim);text-align:right;white-space:normal}
+.b3{display:flex;gap:3px;height:6px}.b3 i{display:block;min-width:2px;height:6px;border-radius:3px;flex-basis:0;background:rgba(238,233,221,.14)}.b3 i.k{background:var(--gold)}
+.p3{display:flex;gap:14px;margin-top:-6px;font:400 .72rem var(--sans);color:var(--dim)}.p3 span{white-space:nowrap}.p3 em{font-style:normal;font-weight:600;margin-right:4px;color:#69758f}.p3 .k{color:var(--tx)}.p3 .k em{color:var(--gold)}
+/* carte détaillée */
+.pc{padding:16px;border-radius:20px;gap:14px}.pc .hd b{font:600 1rem var(--sans)}.pc .lg{font:500 .64rem var(--sans);min-height:26px}
+.tm{font:600 .98rem/1.2 var(--serif)}
+.pc details>summary,details.card>summary,.ctx details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.pc .red{min-height:44px;padding:0 4px;color:var(--gold)}
+.ot .ov{font:600 1.25rem/1.2 var(--sans)}.ot .on{font:500 .6rem var(--sans)}
+.seg div{font:600 .74rem var(--sans)}.pk3 .big{font:600 1.5rem/1 var(--sans)}
+a.tel{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--gold)}
+@media (max-width:360px){.wmc .chip{font-size:.5rem}.cpt{padding:0 10px 0 6px;gap:6px}.lr.v3{padding:14px}.lr.v3 .eq{font-size:.88rem}.lr.v3 .eq .cr,.lr.v3 .eq .ini{width:26px;height:26px}.lr.v3 .pr .l1 b{font-size:1.4rem}.lr.v3 .pr{padding-left:9px}.lr.v3 .bd{gap:9px}.chips.fil button{font-size:.74rem;gap:4px}}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" role="img" aria-label="Pronos IA"><rect x="1" y="1" width="46" height="46" rx="13" fill="#0f1a2e" stroke="rgba(226,182,79,.35)" stroke-width="1.5"/><path d="M26.67 10.26A14 14 0 0 1 26.67 37.74" stroke="#e2b64f" stroke-width="3" stroke-linecap="round"/><path d="M21.33 37.74A14 14 0 0 1 10.26 26.67" stroke="rgba(238,233,221,.4)" stroke-width="3" stroke-linecap="round"/><path d="M10.26 21.33A14 14 0 0 1 21.33 10.26" stroke="rgba(238,233,221,.4)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="7.5" stroke="#eee9dd" stroke-width="2.2"/><circle cx="24" cy="24" r="2.8" fill="#e2b64f"/></svg><div class="wm"><b>Pronos</b><i>IA</i></div></div><span class="chip">fiabilité provisoire</span></header>
+<header class="top"><div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" role="img" aria-label="Pronos IA"><rect x="1" y="1" width="46" height="46" rx="13" fill="#0f1a2e" stroke="rgba(226,182,79,.35)" stroke-width="1.5"/><path d="M26.67 10.26A14 14 0 0 1 26.67 37.74" stroke="#e2b64f" stroke-width="3" stroke-linecap="round"/><path d="M21.33 37.74A14 14 0 0 1 10.26 26.67" stroke="rgba(238,233,221,.4)" stroke-width="3" stroke-linecap="round"/><path d="M10.26 21.33A14 14 0 0 1 21.33 10.26" stroke="rgba(238,233,221,.4)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="7.5" stroke="#eee9dd" stroke-width="2.2"/><circle cx="24" cy="24" r="2.8" fill="#e2b64f"/></svg><div class="wmc"><div class="wm"><b>Pronos</b><i>IA</i></div><span class="chip">fiabilité provisoire</span></div></div><div class="cpt" id="cpt" role="img" aria-label="Compteur des matchs terminés"></div></header>
 <div class="maj" id="maj"></div>
 <div class="coll" id="coll"></div>
 <div class="nav" id="nav"></div>
 <div id="out"></div>
-<p class="s" style="margin-top:18px">Rappel : jouer comporte des risques. Joueurs Info Service : <a href="tel:0974751313">09 74 75 13 13</a> (appel non surtaxé).</p>
+<p class="s" style="margin-top:18px">Rappel : jouer comporte des risques. Joueurs Info Service : <a class="tel" href="tel:0974751313">09 74 75 13 13</a> (appel non surtaxé).</p>
 </main>
 <script>
 var RELAY="https://foot-relais.arcvalentin.workers.dev";
@@ -264,7 +308,7 @@ function majLigne(){var m=$("maj");m.innerHTML="";if(!DATA.loaded)return;var tx=
   if(co)dt.appendChild(el("div","verif",co.age-co.recent>3600000?"Collecte des cotes : de il y a "+agePrecis(co.recent)+" (la plus récente) à il y a "+agePrecis(co.age)+" (la plus ancienne)":"Dernière collecte des cotes : il y a "+agePrecis(co.age)));
   if(vf)dt.appendChild(el("div","verif","Le relais contrôle toutes les 15 min, même sans nouveau relevé de cotes."));tx.appendChild(dt);
   m.appendChild(tx);var b=el("button");b.appendChild(ic("refresh",15));b.appendChild(document.createTextNode("Actualiser"));b.onclick=charger;m.appendChild(b)}
-function render(){nav();majLigne();collLigne();var o=$("out");o.innerHTML="";if(LASTTAB!==TAB){LASTTAB=TAB;o.style.animation="none";void o.offsetWidth;o.style.animation=""}
+function render(){nav();majLigne();collLigne();compteurEntete();var o=$("out");o.innerHTML="";if(LASTTAB!==TAB){LASTTAB=TAB;o.style.animation="none";void o.offsetWidth;o.style.animation=""}
   if(DATA.err){var c=el("div","card");c.appendChild(el("h2","",DATA.err.code===401?"Code d’accès requis":"Impossible de joindre le relais"));
     c.appendChild(el("div","note",DATA.err.code===401?"Entre le code d’accès Pronos IA (un code distinct de celui de Foot Analyst, qui ne donne accès qu’à la lecture des pronostics). Il reste uniquement sur ton iPhone.":String(DATA.err.message)));
     if(DATA.err.code===401){var i=el("input");i.type="password";i.placeholder="Code d’accès";c.appendChild(i);var b=el("button","","Valider");b.onclick=function(){if(i.value){st("pl_tok",i.value.trim());charger()}};c.appendChild(b)}
@@ -273,6 +317,10 @@ function render(){nav();majLigne();collLigne();var o=$("out");o.innerHTML="";if(
   if(TAB==="pronos")vuePronos(o);else if(TAB==="histo")vueHisto(o);else vueAide(o)}
 
 function bandeauProvisoire(o){}
+function compteurEntete(){var c=$("cpt");if(!c)return;var b=DATA.loaded&&!DATA.err?bilanHisto():null,n=b?b.B.parNiveau.tous.n:null,C=65.97,v=n==null?0:Math.min(n,100)/100;
+  c.setAttribute("aria-label",n==null?"Compteur des matchs terminés indisponible":"Objectif de l’observation : "+n+" matchs terminés sur 100");
+  c.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.5" fill="none" stroke="rgba(238,233,221,.12)" stroke-width="3"/><circle cx="13" cy="13" r="10.5" fill="none" stroke="#e2b64f" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(C*v).toFixed(2)+' '+C+'" transform="rotate(-90 13 13)"/></svg>';
+  var t=el("span","ct");t.appendChild(el("b","",n==null?"–":String(n)));t.appendChild(el("i","","/100"));var w=el("span","cw");w.appendChild(t);w.appendChild(el("small","",n==null?"indisponible":"terminés"));c.appendChild(w)}
 
 function toks(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w&&!/^\d+$/.test(w)})}
 function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
@@ -322,7 +370,7 @@ function pickCourt(p){return p.pick==="H"?p.home:(p.pick==="A"?p.away:"Match nul
 function vuePronos(o){
   var U=DATA.up.upcoming;
   if(!U.length){var c=el("div","card");c.appendChild(el("h2","","Aucun match analysé pour le moment"));c.appendChild(el("div","note","Aucun match des compétitions suivies (Ligue 1, Premier League, Liga, Serie A, Bundesliga, Ligue des champions, et en information Copa del Rey, EFL Cup, Coppa Italia, Coupe de France, DFB-Pokal) dans les 72 prochaines heures. Les prochains matchs apparaîtront ici dès que leurs cotes auront été collectées (collecte automatique vers 7 h et 19 h, ou avec le bouton « Collecter les cotes maintenant »)."));o.appendChild(c);return}
-  var bar=el("div","chips");[["tous","Tous"],["moderee","Modérée +"],["elevee","Élevée"]].forEach(function(z){var b=el("button",filtre()===z[0]?"on":"",z[1]);b.onclick=function(){st("pl_filtre",z[0]);render()};bar.appendChild(b)});
+  var bar=el("div","chips fil");[["tous","Tous"],["moderee","Modérée +"],["elevee","Élevée"]].forEach(function(z){var b=el("button",filtre()===z[0]?"on":"");b.setAttribute("aria-pressed",filtre()===z[0]?"true":"false");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(z[0]==="tous"?ICN.filtres:'<path d="M6 18v-3"/><path d="M12 18v-7"/><path d="M18 18V7"/>')+'</svg>';b.appendChild(document.createTextNode(z[1]));b.onclick=function(){st("pl_filtre",z[0]);render()};bar.appendChild(b)});
   var min=filtre()==="elevee"?2:(filtre()==="moderee"?1:0);
   var bons=U.filter(function(p){return fraich(p).n!=="périmée"}),vieux=U.filter(function(p){return fraich(p).n==="périmée"}),vus=bons.filter(function(p){return NIVR[p.niveau]>=min});
   if(!bons.length){o.appendChild(el("div","banner","Aucune proposition actuelle : les cotes des matchs ci-dessous ont plus de "+Math.round(DATA.up.fraich.limite/3600000)+" h. Elles seront renouvelées à la prochaine analyse du relais."))}
@@ -355,7 +403,7 @@ function lignePronos(p){
   var FR=fraich(p),d=el("div","lr v3");d.setAttribute("role","button");d.setAttribute("tabindex","0");d.setAttribute("aria-label","Voir le détail : "+p.home+" contre "+p.away+", pronostic "+pickLabel(p.pick,p.home,p.away));
   var mt=el("div","meta"),g=el("div","g");g.appendChild(el("b","",heure(p.ko)));if(FR.n!=="actuelle"){var dt0=el("i","dot "+FR.n);dt0.title="Cotes "+FR.n+"s";g.appendChild(dt0)}g.appendChild(el("span","cp",p.coupe?(p.lg||"Coupe"):(p.lg||p.lc||"")));mt.appendChild(g);mt.appendChild(pill(p.niveau));d.appendChild(mt);
   var bd=el("div","bd"),eqs=el("div","eqs");[[p.home,"H",p.hc],[p.away,"A",p.ac]].forEach(function(z){var e=el("div","eq"+(p.pick===z[1]?" pk":""));e.appendChild(crest(CR[z[0]]||z[2]||null,z[0]));e.appendChild(el("span","",z[0]));eqs.appendChild(e)});bd.appendChild(eqs);
-  var jl=cj(p,p.pick),r=el("div","pr"),r1=el("div","l1");r1.appendChild(el("span","code s",codeIssue(p.pick)));r1.appendChild(el("b","",pr(p.p[p.pick],0)));r.appendChild(r1);r.appendChild(el("div","l2",jl?f(jl.o,2)+" "+jl.bk:"non coté"));bd.appendChild(r);d.appendChild(bd);
+  var jl=cj(p,p.pick),r=el("div","pr"),r1=el("div","l1");r1.appendChild(el("span","code s",codeIssue(p.pick)));r1.appendChild(el("b","",pr(p.p[p.pick],0)));r.appendChild(r1);r.appendChild(el("div","lb",LAB[p.pick]));r.appendChild(el("div","l2",jl?f(jl.o,2)+" "+jl.bk:"non coté"));bd.appendChild(r);d.appendChild(bd);var b3=el("div","b3");b3.setAttribute("role","img");b3.setAttribute("aria-label","Probabilités : 1 "+pr(p.p.H,0)+", nul "+pr(p.p.D,0)+", 2 "+pr(p.p.A,0));var p3=el("div","p3");p3.setAttribute("aria-hidden","true");["H","D","A"].forEach(function(k){var i=el("i",k===p.pick?"k":"");i.style.flexGrow=String(Math.max(p.p[k],.001));b3.appendChild(i);var x=el("span",k===p.pick?"k":"");x.appendChild(el("em","",codeIssue(k)));x.appendChild(document.createTextNode(pr(p.p[k],0)));p3.appendChild(x)});d.appendChild(b3);d.appendChild(p3);
   var go=function(){OPEN[cleP(p)]=1;render()};d.onclick=go;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};return d}
 function cartePronos(p,reduire){
   var c=el("div","card pc"),cout=ecartJ(p,p.pick),FR=fraich(p),pp=p.p[p.pick];
@@ -405,10 +453,17 @@ function kv(a,b){var d=el("div","kv");d.appendChild(el("span","",a));d.appendChi
 
 function statCard(nom,cols,taux,ic){var c=el("div","sc"),h=el("div","sh");h.appendChild(el("b","",nom));var r=el("span","tx");r.appendChild(el("b","",taux));r.appendChild(el("small","",ic));h.appendChild(r);c.appendChild(h);var g=el("div","scg");cols.forEach(function(z){var s=el("span");s.appendChild(el("small","",z[0]));s.appendChild(el("b","",z[1]));g.appendChild(s)});c.appendChild(g);return c}
 var HLIM=30;
+// Bilan de l'historique : calculé UNE fois par chargement des données (même objet DATA.hist), puis lu par l'Historique et par le compteur de l'en-tête.
+// Mêmes lignes qu'avant dans vueHisto ; bilan() n'est pas modifiée.
+var BH=null;
+function bilanHisto(){var H=DATA.hist;if(!H||!H.records)return null;if(BH&&BH.h===H)return BH;
+  var R=H.records.filter(function(r){return r.m==="1x2"}),res=H.res;
+  var items=R.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}});
+  BH={h:H,R:R,res:res,items:items,B:bilan(items)};return BH}
 function vueHisto(o){
-  var H=DATA.hist,R=H.records.filter(function(r){return r.m==="1x2"}),res=H.res;
-  var items=R.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}});var FCL={a:"actuelles",n:"anciennes",p:"périmées",i:"d’âge inconnu"},nf={n:0,p:0,i:0};R.forEach(function(r){if(r.fc==="n"||r.fc==="p"||r.fc==="i")nf[r.fc]++});
-  var B=bilan(items),g=B.parNiveau.tous,c=el("div","card hero");
+  var BHx=bilanHisto(),H=DATA.hist,R=BHx.R,res=BHx.res;
+  var items=BHx.items;var FCL={a:"actuelles",n:"anciennes",p:"périmées",i:"d’âge inconnu"},nf={n:0,p:0,i:0};R.forEach(function(r){if(r.fc==="n"||r.fc==="p"||r.fc==="i")nf[r.fc]++});
+  var B=BHx.B,g=B.parNiveau.tous,c=el("div","card hero");
   var hh=el("div","row");hh.appendChild(el("span","kick","TAUX DE RÉUSSITE"));if(g.n<30)hh.appendChild(el("span","warn ko","Échantillon insuffisant"));else if(g.n<100)hh.appendChild(el("span","warn wa","Échantillon limité"));c.appendChild(hh);
   var bg=el("div","big");var bv=el("b");bv.textContent=g.n?f(g.taux*100,0):"–";if(g.n){var sm=el("small",""," %");bv.appendChild(sm)}bg.appendChild(bv);bg.appendChild(el("span","",g.n?g.ok+" juste(s) sur "+g.n+" terminé(s)\n"+B.total+" générés · "+(B.total-B.resolus)+" en attente":B.total+" pronostic(s) enregistré(s), en attente des résultats."));bg.lastChild.style.whiteSpace="pre-line";c.appendChild(bg);
   if(g.n&&g.ic){var ci=el("div"),bar=el("div","ci"),a=el("i");a.style.left=g.ic.lo*100+"%";a.style.width=(g.ic.hi-g.ic.lo)*100+"%";var u=el("u");u.style.left="calc("+g.taux*100+"% - 1px)";var s=el("s");s.style.left="33.3%";bar.appendChild(a);bar.appendChild(s);bar.appendChild(u);ci.appendChild(bar);var l=el("div","cil");l.appendChild(el("span","","0 %"));l.appendChild(el("span","","Intervalle de confiance 95 % : "+f(g.ic.lo*100,0)+"–"+f(g.ic.hi*100,0)+" %"));l.appendChild(el("span","","100 %"));ci.appendChild(l);c.appendChild(ci)}
