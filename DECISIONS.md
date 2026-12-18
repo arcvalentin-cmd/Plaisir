@@ -2,6 +2,11 @@
 
 Le plus récent en haut. Chaque décision est datée. Une règle n'est jamais changée après coup sans une nouvelle entrée ici.
 
+## 18/12/2026
+
+- **Direction graphique C** (« hybride premium et technologique »), validée sur maquette : bleu nuit, or pour l'essentiel, blanc cassé pour le texte, vert / orange / rouge pour les niveaux de fiabilité. Intégration en 4 étapes sur la branche `ui-direction-c`, chacune auditée avant la suivante ; rien n'arrive sur `main` sans accord explicite.
+- **Étape 2, fondations visuelles** : polices Sora et Inter copiées dans le dépôt (`fonts/`, licence OFL), variables de couleur, logo C, bibliothèque d'icônes, icônes de l'écran d'accueil, pastilles de fiabilité à barres, pastille commune pour les blasons, Historique et Aide aux nouvelles couleurs. Aucune fonction de calcul ou d'accès ne change ; le socle de tests de l'étape 1 compare chaque valeur affichée avec la version `5e10e84`.
+
 ## 15/12/2026
 
 - **Cartes compactes v3** : sur une ligne, l'heure, la compétition et la fiabilité ; en dessous, les équipes l'une sous l'autre (l'équipe pronostiquée en gras avec un liseré or), et à droite l'issue, la probabilité et la cote avec son bookmaker. Ajustements pour les petits écrans. Les tests vérifient qu'aucun élément ne déborde à 320, 375 et 390 px (page chargée dans un cadre de largeur exacte, car Chrome sans écran refuse les fenêtres étroites). Seul `index.html` change, et aucun chiffre.

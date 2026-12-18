@@ -12,6 +12,12 @@ Cette fiche s'adresse à quiconque audite le projet (en particulier ChatGPT, aud
 
 GitHub est donc le code réellement en ligne. Les clés API sont des secrets Cloudflare : elles ne sont jamais dans les dépôts.
 
+## Site (Plaisir) : fichiers
+
+- `index.html` : toute l'interface (styles, affichage, appels en lecture au relais). Les fonctions de calcul et d'accès (`bilan`, `wilson`, `pr`, `f`, `fraich`, `cj`, `api`, `charger`, `apiPost`, `lancerCollecte`…) ne doivent pas changer lors d'un travail d'affichage : leur texte exact et son empreinte sont contrôlés par le socle de tests.
+- `fonts/` : polices Sora (600, 700) et Inter (400, 500, 600), réduites aux caractères latins, avec leurs licences OFL (`fonts/LISEZMOI.md` décrit leur provenance et leur préparation).
+- `icon-180.png`, `icon-192.png`, `icon-512.png`, `manifest.webmanifest` : icônes et réglages de l'écran d'accueil.
+
 ## Relais (foot-relais) : quel fichier fait quoi
 
 - `worker.js` : routes HTTP, cron toutes les 15 min (2 relevés de cotes par jour, vers 7 h et 19 h, heure de Paris), **moteur Value** (`analyse`, `decide`, `analyseLeague`…). Ce moteur est **figé** : son empreinte est contrôlée par les tests.
