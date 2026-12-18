@@ -453,9 +453,9 @@ function kv(a,b){var d=el("div","kv");d.appendChild(el("span","",a));d.appendChi
 
 function statCard(nom,cols,taux,ic){var c=el("div","sc"),h=el("div","sh");h.appendChild(el("b","",nom));var r=el("span","tx");r.appendChild(el("b","",taux));r.appendChild(el("small","",ic));h.appendChild(r);c.appendChild(h);var g=el("div","scg");cols.forEach(function(z){var s=el("span");s.appendChild(el("small","",z[0]));s.appendChild(el("b","",z[1]));g.appendChild(s)});c.appendChild(g);return c}
 var HLIM=30;
+var BH=null;
 // Bilan de l'historique : calculé UNE fois par chargement des données (même objet DATA.hist), puis lu par l'Historique et par le compteur de l'en-tête.
 // Mêmes lignes qu'avant dans vueHisto ; bilan() n'est pas modifiée.
-var BH=null;
 function bilanHisto(){var H=DATA.hist;if(!H||!H.records)return null;if(BH&&BH.h===H)return BH;
   var R=H.records.filter(function(r){return r.m==="1x2"}),res=H.res;
   var items=R.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}});
