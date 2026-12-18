@@ -54,7 +54,7 @@ button{width:100%;margin-top:10px;padding:12px;border:1px solid rgba(226,182,79,
 button.o{background:transparent;color:var(--tx);border:1px solid var(--line)}
 button:disabled{opacity:.45}
 input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px}
-.obj{margin:12px 0 4px}.obj .f{font:.72rem var(--mono);color:var(--mut,#8b97b3);margin-bottom:6px}.obj .tr{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.obj .tr i{display:block;height:100%;border-radius:6px}.cal .clr{display:flex;flex-direction:row;align-items:center;gap:8px;font:.68rem var(--mono);color:var(--mut)}.cal .clr>span:first-child{width:62px;flex:none}.cal .clr>span:last-child{width:38px;text-align:right;flex:none;color:var(--tx)}.cal .clr .t2{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}.cal .clr .t2 i{display:block;height:100%;border-radius:5px}.cal .ec{font:.66rem var(--mono);color:var(--mut)}.hpd{border-top:1px solid var(--line);padding:6px 0;margin:0}.hpd:first-of-type{border-top:0}.hpd summary{gap:12px;color:var(--tx);font-size:.9rem;min-height:44px}.hpd summary .ib{width:34px;height:34px;border-radius:10px;background:rgba(226,182,79,.1);color:var(--gold);display:flex;align-items:center;justify-content:center;flex:none}.hpd .note{margin:2px 0 8px 46px}details{margin-top:8px}summary{color:var(--ac);font-size:.84rem;min-height:30px;display:flex;align-items:center;cursor:pointer}
+.obj{margin:12px 0 4px}.obj .f{font:.72rem var(--mono);color:var(--mut,#8b97b3);margin-bottom:6px}.obj .tr{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.obj .tr i{display:block;height:100%;border-radius:6px}.cal .clr{display:flex;flex-direction:row;align-items:center;gap:8px;font:.68rem var(--mono);color:var(--mut)}.cal .clr>span:first-child{width:62px;flex:none}.cal .clr>span:last-child{width:38px;text-align:right;flex:none;color:var(--tx)}.cal .clr .t2{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}.cal .clr .t2 i{display:block;height:100%;border-radius:5px}.cal .ec{font:.66rem var(--mono);color:var(--mut)}.hpd{border-top:1px solid var(--line);padding:6px 0;margin:0}.hpd:first-of-type{border-top:0}.hpd summary{gap:12px;color:var(--tx);font-size:.9rem;min-height:44px}.hpd summary .ib{width:34px;height:34px;border-radius:10px;background:rgba(226,182,79,.1);color:var(--gold);display:flex;align-items:center;justify-content:center;flex:none}.hpd .note{margin:2px 0 8px 46px}.card,.jour,details>summary,h2{scroll-margin-top:calc(72px + env(safe-area-inset-top))}details.dg{margin-top:0}details.card.dg>summary{min-height:0;color:var(--tx);margin-bottom:0}details.dg>summary h2{margin:0}details.card.dg[open]>summary{margin-bottom:8px}.cil span{white-space:nowrap}@media (max-width:359px){.cil span:first-child,.cil span:last-child{display:none}.cil{justify-content:center}}details{margin-top:8px}summary{color:var(--ac);font-size:.84rem;min-height:30px;display:flex;align-items:center;cursor:pointer}
 ul.rs{margin:6px 0 0 18px;padding:0;color:var(--mut);font-size:.8rem}
 .tbl{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:8px}
 .tbl th{color:var(--mut);font-weight:500;text-align:right;padding:5px 3px;border-bottom:1px solid var(--line)}
@@ -106,7 +106,7 @@ details.card>summary{color:var(--gold);margin-bottom:8px}
 .cil{display:flex;justify-content:space-between;font:.66rem var(--mono);color:var(--mut);margin-top:8px}
 .warn{display:inline-flex;align-items:center;font:500 .6rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid}.warn.ko{color:var(--ko);border-color:rgba(242,113,107,.5)}.warn.wa{color:var(--gold);border-color:rgba(226,182,79,.5)}
 .stats{display:flex;gap:8px;margin-top:12px}.stat{flex:1 1 0;min-width:0;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:11px 12px}.stat small{display:block;font:.6rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.stat b{display:block;font:600 1.4rem var(--mono);margin-top:4px}.stat span{font-size:.66rem;color:var(--dim)}
-.cal{display:flex;flex-direction:column;gap:6px;margin-top:14px}.cal .h{display:flex;justify-content:space-between;align-items:center;font:.68rem var(--mono);color:var(--mut)}
+.cal{display:flex;flex-direction:column;gap:6px;margin-top:14px}.cal .h{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:right;font:.68rem var(--mono);color:var(--mut)}
 .cal .tr{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.08)}.cal .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.cal .tr u{position:absolute;top:-4px;width:2px;height:18px;background:var(--tx);text-decoration:none}
 .cal .f{display:flex;justify-content:space-between;font:.66rem var(--mono);color:var(--mut)}
 .hrow{border-top:1px solid rgba(255,255,255,.06);padding:11px 0}
@@ -468,7 +468,9 @@ async function verifierProd(){
     ghJSON("/repos/arcvalentin-cmd/Plaisir/contents/index.html?ref=main").then(function(x){if(x&&x.sha)d.siteGh=x.sha}).catch(function(){}),
     ghJSON("/repos/arcvalentin-cmd/foot-relais/commits/main").then(function(x){if(x&&x.sha)d.relaisGh=x.sha}).catch(function(){})]);
   d.t=Date.now();PROD={etat:"fait",d:d};render()}
-function carteProd(o){var c=el("div","card");c.appendChild(el("h2","","État de production"));
+var OUV={};
+function carteRepliable(k,t){var d=el("details","card dg");if(OUV[k])d.open=true;d.ontoggle=function(){OUV[k]=d.open};var sm=el("summary");sm.appendChild(el("h2","",t));d.appendChild(sm);return d}
+function carteProd(o){var c=carteRepliable("prod","État de production");
   c.appendChild(el("div","note","Ce qui tourne réellement en ligne. Chaque ligne indique sa source ; une information absente est marquée « indisponible », jamais devinée. Lecture seule, aucun crédit."));
   var b=el("button","o",PROD.etat==="cours"?"Vérification…":"Vérifier maintenant");b.disabled=PROD.etat==="cours";b.onclick=verifierProd;c.appendChild(b);
   if(PROD.etat==="fait"){var d=PROD.d,E=d.etat||null,R=E&&E.relais,IND="indisponible";
@@ -486,7 +488,7 @@ function carteProd(o){var c=el("div","card");c.appendChild(el("h2","","État de 
     c.appendChild(el("div","note","Vérifié à "+new Date(d.t).toLocaleTimeString("fr-FR")+"."))}
   o.appendChild(c)}
 var AFD={etat:"repos",d:null,err:null};
-function carteAF(o){var c=el("div","card");c.appendChild(el("h2","","Tester la source des résultats de coupes"));
+function carteAF(o){var c=carteRepliable("af","Tester la source des résultats de coupes");
   c.appendChild(el("div","note","Vérifie la clé API Ninjas et montre, pour chaque coupe, combien de matchs sont terminés, comment ils se sont décidés (90 minutes, prolongations, tirs au but) et un exemple brut de réponse pour contrôler le score à 90 minutes. 5 requêtes, aucun crédit Odds API."));
   var b=el("button","",AFD.etat==="cours"?"Test en cours…":"Tester la clé API Ninjas");b.disabled=AFD.etat==="cours";b.onclick=async function(){AFD.etat="cours";AFD.err=null;render();try{AFD.d=await api("/api/pronos/diagnostic-nj")}catch(e){AFD.err=e.message}AFD.etat="repos";render()};c.appendChild(b);
   if(AFD.err)c.appendChild(el("div","note ko","Impossible : "+AFD.err));
@@ -502,7 +504,7 @@ function carteAF(o){var c=el("div","card");c.appendChild(el("h2","","Tester la s
   o.appendChild(c)}
 var DIAG={etat:"repos",d:null,err:null};
 function hf(iso){var d=new Date(iso);return d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
-function carteDiag(o){var c=el("div","card");c.appendChild(el("h2","","Vérifier les données reçues"));
+function carteDiag(o){var c=carteRepliable("diag","Vérifier les données reçues");
   c.appendChild(el("div","note","Montre, sans aucun crédit, ce que The Odds API renvoie pour chaque championnat et les matchs des 72 prochaines heures selon football-data.org. Sert à comprendre pourquoi un match n’apparaît pas."));
   var b=el("button","",DIAG.etat==="cours"?"Vérification…":"Voir ce que voit The Odds API (gratuit)");b.disabled=DIAG.etat==="cours";b.onclick=async function(){DIAG.etat="cours";DIAG.err=null;render();try{DIAG.d=await api("/api/pronos/diagnostic")}catch(e){DIAG.err=e.message}DIAG.etat="repos";render()};c.appendChild(b);
   if(DIAG.err)c.appendChild(el("div","note ko","Impossible : "+DIAG.err));
