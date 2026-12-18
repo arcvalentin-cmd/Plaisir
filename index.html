@@ -601,7 +601,23 @@ function carteAF(o){var c=carteRepliable("af","Tester la source des résultats d
         (l.exemples||[]).forEach(function(m){r.appendChild(el("i","",m.h+" – "+m.a+" ("+(m.tour||"")+") · "+m.mode+" · 90 min "+m.s90+" · final "+m.final+(m.tab?" · t.a.b. "+m.tab:"")+" · périodes "+m.periodes))})}
       q.appendChild(r)})}
     c.appendChild(q)}
-  o.appendChild(c)}
+  carteAFoot(c);o.appendChild(c)}
+// Test d'API-Football (lecture seule, route déjà présente dans le relais) : aucune écriture, aucun crédit The Odds API, environ 11 requêtes API-Football.
+var AFF={etat:"repos",d:null,err:null};
+function carteAFoot(c){
+  c.appendChild(el("div","note","Autre source possible : API-Football. Vérifie la clé du relais (AF_KEY), l'offre et le quota, retrouve chaque coupe et montre ses 4 derniers matchs avec le score à 90 minutes, la prolongation et les tirs au but. Environ 11 requêtes API-Football, aucun crédit Odds API, aucune écriture."));
+  var b=el("button","",AFF.etat==="cours"?"Test en cours…":"Tester API-Football");b.disabled=AFF.etat==="cours";b.onclick=async function(){AFF.etat="cours";AFF.err=null;render();try{AFF.d=await api("/api/pronos/diagnostic-af")}catch(e){AFF.err=e.message}AFF.etat="repos";render()};c.appendChild(b);
+  if(AFF.err)c.appendChild(el("div","note ko","Impossible : "+AFF.err));
+  var d=AFF.d;if(!d)return;var q=el("div","dg");
+  if(d.erreur)q.appendChild(el("div","note ko",d.erreur));
+  else{var k=d.compte||{};q.appendChild(el("div","note","Saison "+d.saison+" · offre "+(k.offre||"inconnue")+" · requêtes du jour "+(k.requetes||"inconnu")+(k.erreurs?" · erreurs "+JSON.stringify(k.erreurs):"")));
+    (d.coupes||[]).forEach(function(l){var r=el("div","dgl");r.appendChild(el("b","",l.nom+(l.id!=null?" (id "+l.id+")":" : coupe non trouvée")));
+      if(l.erreur)r.appendChild(el("span","ko","Erreur : "+l.erreur));
+      if(l.id==null&&l.candidats&&l.candidats.length)r.appendChild(el("span","","Candidats : "+l.candidats.map(function(x){return x.nom+" ("+x.pays+", "+x.type+", id "+x.id+")"}).join(" ; ")));
+      if(l.id!=null&&!(l.matchs||[]).length&&!l.erreur)r.appendChild(el("span","","Aucun match renvoyé pour cette saison."));
+      (l.matchs||[]).forEach(function(m){r.appendChild(el("i","",m.h+" – "+m.a+" · "+(m.date?hf(m.date):"date inconnue")+" · "+(m.statut||"?")+" · 90 min "+(m.score90||"?")+" · final "+(m.final||"?")+(m.prolong?" · prolongation "+m.prolong:"")+(m.tab?" · t.a.b. "+m.tab:"")))});
+      q.appendChild(r)})}
+  c.appendChild(q)}
 var DIAG={etat:"repos",d:null,err:null};
 function hf(iso){var d=new Date(iso);return d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function carteDiag(o){var c=carteRepliable("diag","Vérifier les données reçues");
