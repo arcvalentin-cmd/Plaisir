@@ -164,7 +164,7 @@ details.card>summary{color:var(--gold);margin-bottom:8px}
 .lr.v3 .eq.pk{color:var(--tx);font-weight:650}.lr.v3 .eq .cr,.lr.v3 .eq .ini{width:22px;height:22px;flex:none}.lr.v3 .eq .cr{padding:3px}.lr.v3 .eq .ini{font-size:.52rem}.lr.v3 .eq.pk .ini{box-shadow:0 0 0 1.5px var(--gold)}
 .lr.v3 .pr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-left:10px;border-left:1px solid var(--line)}.lr.v3 .pr .l1{display:flex;align-items:center;gap:7px}.lr.v3 .pr .l1 b{font:600 1.05rem var(--mono)}.lr.v3 .pr .l2{font:.66rem var(--mono);color:var(--mut);white-space:nowrap}
 /* v4 : direction C, écran Pronostics (affichage seulement) */
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body{padding-bottom:max(calc(96px + env(safe-area-inset-bottom)),var(--basnav,0px));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 .top{gap:10px;padding:max(12px,env(safe-area-inset-top)) 0 10px}
 .brand{min-width:0}.wmc{display:flex;flex-direction:column;gap:4px;min-width:0}.wmc .chip{align-self:flex-start;font-size:.56rem;padding:2px 7px;letter-spacing:.09em}
 .cpt{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border:1px solid rgba(226,182,79,.3);border-radius:999px;background:rgba(226,182,79,.06)}
@@ -173,7 +173,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .maj button{height:44px;padding:0 14px;border-radius:12px;color:var(--gold);font-weight:500}
 .coll button.disc{height:44px;padding:0 14px;font-size:.78rem;border-radius:12px;color:var(--mut)}
 .coll .cb button{min-height:44px}
-.nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:596px;margin:0 auto;z-index:6;height:62px;padding:5px;border-radius:20px;background:rgba(15,26,46,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.nav{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));max-width:596px;margin:0 auto;z-index:6;height:62px;padding:5px;border-radius:20px;background:rgba(15,26,46,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
 .nav button{height:52px;flex-direction:column;gap:3px;font-size:.7rem;border-radius:15px}.nav button .ic svg{width:21px;height:21px}
 .nav button.on{background:rgba(226,182,79,.12);color:var(--gold);box-shadow:none;font-weight:600}
 .days{gap:8px;margin:2px 0 10px}.days button{flex:1 0 auto;min-width:76px;min-height:56px;padding:6px 10px;border-radius:14px;gap:3px;font:500 .8rem var(--sans)}.days button small{font:400 .68rem var(--sans)}
@@ -623,6 +623,16 @@ function carteDiag(o){var c=carteRepliable("diag","Vérifier les données reçue
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&st("pl_tok")&&DATA.loaded&&Date.now()-DATA.loaded>300000)charger()});
 CR=lireCrests();
 if(!st("pl_tok")){DATA.err={code:401,message:"code"};render()}else{render();charger()}
+</script>
+<script>
+// Bas de page (affichage seulement) : la marge sous le contenu suit la place réellement prise par la barre fixe,
+// y compris la barre d'outils flottante de Safari sur iPhone, pour qu'aucun contenu ne reste caché dessous.
+(function(){var n=document.getElementById("nav"),a=0;if(!n)return;
+function basNavMaj(){a=0;var r=n.getBoundingClientRect(),h=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
+document.body.style.setProperty("--basnav",Math.max(0,Math.ceil(h-r.top)+24)+"px");}
+function basNavPlan(){if(!a){a=1;requestAnimationFrame(basNavMaj);}}
+window.addEventListener("resize",basNavPlan);window.addEventListener("orientationchange",basNavPlan);window.addEventListener("scroll",basNavPlan,{passive:true});window.addEventListener("load",basNavPlan);
+if(window.visualViewport)visualViewport.addEventListener("resize",basNavPlan);basNavMaj();})();
 </script>
 </body>
 </html>
