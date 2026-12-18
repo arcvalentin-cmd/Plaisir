@@ -409,10 +409,10 @@ function vueHisto(o){
   var L=el("div","card");
   var HF=st("pl_hf");if(HF!=="g"&&HF!=="p"&&HF!=="a")HF="t";
   function cat(r){var rs=res[r.id];return rs?(rs.k===r.pick?"g":"p"):"a"}
-  var cnt={t:R.length,g:0,p:0,a:0};R.forEach(function(r){cnt[cat(r)]++});
-  var hb=el("div","chips");hb.style.marginBottom="10px";[["t","Tous"],["g","Gagnés"],["p","Perdus"],["a","Attente"]].forEach(function(z){var b=el("button",(z[0]==="g"?"cg ":(z[0]==="p"?"cp ":""))+(HF===z[0]?"on":""),z[1]+" ("+cnt[z[0]]+")");b.style.fontSize=".72rem";b.onclick=function(){st("pl_hf",z[0]);HLIM=30;render()};hb.appendChild(b)});
+  var cnt={t:0,g:0,p:0,a:0};R.forEach(function(r){var c=cat(r);cnt[c]++;if(c!=="a")cnt.t++});
+  var hb=el("div","chips");hb.style.marginBottom="10px";[["t","Terminés"],["g","Gagnés"],["p","Perdus"],["a","Attente"]].forEach(function(z){var b=el("button",(z[0]==="g"?"cg ":(z[0]==="p"?"cp ":""))+(HF===z[0]?"on":""),z[1]+" ("+cnt[z[0]]+")");b.style.fontSize=".72rem";b.onclick=function(){st("pl_hf",z[0]);HLIM=30;render()};hb.appendChild(b)});
   if(R.length)L.appendChild(hb);
-  var RF=HF==="t"?R:R.filter(function(r){return cat(r)===HF});
+  var RF=HF==="t"?R.filter(function(r){return cat(r)!=="a"}):R.filter(function(r){return cat(r)===HF});
   if(R.length&&!RF.length)L.appendChild(el("div","note","Aucun pronostic dans cette catégorie pour l’instant."));
   if(!R.length)L.appendChild(el("div","note","Rien d’enregistré pour l’instant. Les pronostics apparaissent ici automatiquement, même quand tu n’ouvres pas l’appli."));
   var JC={};R.forEach(function(r){var k=jourLabel(r.ko);JC[k]=JC[k]||{g:0,p:0,a:0};JC[k][cat(r)]++});
