@@ -48,3 +48,7 @@ Le plus récent en haut. Chaque décision est datée. Une règle n'est jamais ch
 
 - Protocole statistique **gelé** avant tout résultat réel (`stats.js`, `PROTOCOLE`).
 - Pronos IA séparé de Foot Analyst : indépendance totale du moteur Value, historique immuable (une correction crée une nouvelle version), aucun crédit supplémentaire.
+
+## 27/12/2026
+
+- Objectif de l’observation porté de 100 à **200** matchs terminés (compteur d’en-tête et jauge de l’Historique), conformément à la décision de poursuivre l’observation 1N2 jusqu’à 200 avant tout examen. Aucun seuil ni calcul modifié.
