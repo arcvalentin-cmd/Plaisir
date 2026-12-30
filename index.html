@@ -258,6 +258,12 @@ button.o{color:var(--gold);border:1px solid rgba(226,182,79,.45);background:tran
 .caj .cajw{margin-top:8px;font-size:.74rem;color:var(--gold)}
 .pc details .odds{margin-top:8px}
 .pc details .foot{margin-top:10px}
+.pf .pfr{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line)}
+.pf .pfr:last-of-type{border-bottom:0}
+.pf .pfr b{font:600 .95rem var(--sans);margin-left:auto}
+.pf .pfr span:last-child{font-size:.74rem;color:var(--mut);min-width:70px;text-align:right}
+details.adv>summary{font-weight:600}
+details.adv .sub{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -534,15 +540,19 @@ function vueHisto(o){
   var B=BHx.B,g=B.parNiveau.tous,c=el("div","card hero");
   var hh=el("div","row");hh.appendChild(el("span","kick","TAUX DE RÉUSSITE"));if(g.n<30)hh.appendChild(el("span","warn ko","Échantillon insuffisant"));else if(g.n<100)hh.appendChild(el("span","warn wa","Échantillon limité"));c.appendChild(hh);
   var bg=el("div","big");var bv=el("b");bv.textContent=g.n?f(g.taux*100,0):"–";if(g.n){var sm=el("small",""," %");bv.appendChild(sm)}bg.appendChild(bv);bg.appendChild(el("span","",g.n?g.ok+" juste(s) sur "+g.n+" terminé(s)\n"+B.total+" générés · "+(B.total-B.resolus)+" en attente":B.total+" pronostic(s) enregistré(s), en attente des résultats."));bg.lastChild.style.whiteSpace="pre-line";c.appendChild(bg);
-  if(g.n&&g.ic){var ci=el("div"),bar=el("div","ci"),a=el("i");a.style.left=g.ic.lo*100+"%";a.style.width=(g.ic.hi-g.ic.lo)*100+"%";var u=el("u");u.style.left="calc("+g.taux*100+"% - 1px)";var s=el("s");s.style.left="33.3%";bar.appendChild(a);bar.appendChild(s);bar.appendChild(u);ci.appendChild(bar);var l=el("div","cil");l.appendChild(el("span","","0 %"));l.appendChild(el("span","","Intervalle de confiance 95 % : "+f(g.ic.lo*100,0)+"–"+f(g.ic.hi*100,0)+" %"));l.appendChild(el("span","","100 %"));ci.appendChild(l);c.appendChild(ci)}
+  if(g.n&&g.ic){var ci=el("div"),bar=el("div","ci"),a=el("i");a.style.left=g.ic.lo*100+"%";a.style.width=(g.ic.hi-g.ic.lo)*100+"%";var u=el("u");u.style.left="calc("+g.taux*100+"% - 1px)";var s=el("s");s.style.left="33.3%";bar.appendChild(a);bar.appendChild(s);bar.appendChild(u);ci.appendChild(bar);var l=el("div","cil");l.appendChild(el("span","","0 %"));l.appendChild(el("span","","Intervalle de confiance 95 % : "+f(g.ic.lo*100,0)+"–"+f(g.ic.hi*100,0)+" %"));l.appendChild(el("span","","100 %"));ci.appendChild(l);var CIEL=ci}
   var ob=el("div","obj"),obb=el("div","tr"),obi=el("i");obi.style.width=(Math.min(g.n,OBJECTIF_OBS)/OBJECTIF_OBS*100)+"%";obi.style.background="var(--gold)";obb.appendChild(obi);ob.appendChild(el("div","f",g.n>=OBJECTIF_OBS?"Objectif de l’observation atteint : "+g.n+" matchs terminés":"Objectif de l’observation : "+g.n+" / "+OBJECTIF_OBS+" matchs terminés"));ob.appendChild(obb);c.appendChild(ob);
-  var dx=el("details");dx.appendChild(el("summary","","Comment lire ces chiffres"));if(g.n&&g.ic)dx.appendChild(el("div","note","Barre : intervalle de confiance à 95 %, trait doré = taux observé, trait pointillé = 33 %, le hasard sur 3 issues."));
+  var dx=el("details");dx.appendChild(el("summary","","Comment lire ces chiffres"));if(typeof CIEL!=="undefined"&&CIEL)dx.appendChild(CIEL);if(g.n)dx.appendChild(el("div","note","Score de Brier : "+f(g.brier,3)+" (0,667 = au hasard ; plus il est bas, mieux c’est)."));if(g.n&&g.ic)dx.appendChild(el("div","note","Barre : intervalle de confiance à 95 %, trait doré = taux observé, trait pointillé = 33 %, le hasard sur 3 issues."));
   if(g.n<100)dx.appendChild(el("div","note","Avec "+g.n+" match"+(g.n>1?"s":"")+" terminé"+(g.n>1?"s":"")+", le résultat peut varier énormément : aucune conclusion à tirer. Les enseignements deviennent utiles à partir d’environ 100 matchs terminés."));
   dx.appendChild(el("div","note","Seul compte le ticket affiché avant le coup d’envoi : une correction faite après le début du match n’est jamais prise en compte. Tous les pronostics sont conservés et suivis jusqu’au résultat."));
   c.appendChild(dx);
   o.appendChild(c);
-  var sts=el("div","stats");[["Brier",g.n?f(g.brier,3):"–","0,667 = au hasard"],["Terminés",g.n+" / "+B.total,(B.total-B.resolus)+" en attente"]].forEach(function(z){var s=el("div","stat");s.appendChild(el("small","",z[0]));s.appendChild(el("b","",z[1]));s.appendChild(el("span","",z[2]));sts.appendChild(s)});o.appendChild(sts);
-  var cl=el("div","card");cl.appendChild(el("h2","","Calibration"));cl.appendChild(el("div","note","Barre claire = probabilité annoncée ; barre colorée = réussite observée."));
+  // 30/12/2026 : réussite par fiabilité, lisible d’un coup d’œil ; l’analyse détaillée est rangée plus bas (affichage seul)
+  var pf=el("div","card pf");pf.appendChild(el("h2","","Réussite par fiabilité"));
+  ["élevée","modérée","faible"].forEach(function(gn){var x=B.parNiveau[gn],r=el("div","pfr");r.appendChild(pill(gn));r.appendChild(el("b","",x.n?x.ok+" sur "+x.n:"–"));r.appendChild(el("span","",x.n?pr(x.taux,0)+(x.n<30?" · trop peu pour conclure":""):"aucun résultat"));pf.appendChild(r)});
+  pf.appendChild(el("div","note","Si « élevée » réussit nettement plus souvent que « faible », la fiabilité affichée a du sens."));o.appendChild(pf);
+  var adv=el("details","card adv");adv.appendChild(el("summary","","Analyse détaillée (calibration, intervalles, état des cotes)"));
+  var cl=el("div","sub");cl.appendChild(el("h2","","Calibration"));cl.appendChild(el("div","note","Barre claire = probabilité annoncée ; barre colorée = réussite observée."));
   ["élevée","modérée","faible"].forEach(function(gn){var x=B.parNiveau[gn],w=el("div","cal"),h=el("div","h");h.appendChild(pill(gn));h.appendChild(el("span","",x.ok+"/"+x.n+" terminés"+(x.n<30?" · trop peu pour conclure":"")));w.appendChild(h);
     var col=gn==="élevée"?"var(--ok)":(gn==="modérée"?"var(--wa)":"var(--ko)");
     [["Annoncé",x.n?x.probMoy:null,"rgba(255,255,255,.5)"],["Observé",x.n?x.taux:null,col]].forEach(function(z){var r=el("div","clr");r.appendChild(el("span","",z[0]));var t=el("div","t2"),q=el("i");q.style.width=(z[1]==null?0:z[1]*100)+"%";q.style.background=z[2];t.appendChild(q);r.appendChild(t);r.appendChild(el("span","",z[1]==null?"–":pr(z[1],0)));w.appendChild(r)});
@@ -554,13 +564,13 @@ function vueHisto(o){
   var d=el("details");d.appendChild(el("summary","","Tableau par niveau (avec intervalles)"));
   var t=el("div","sg");
   ["élevée","modérée","faible"].forEach(function(gn){var x=B.parNiveau[gn];t.appendChild(statCard("Fiabilité "+gn,[["Terminés",String(x.n)],["Justes",String(x.ok)],["Annoncé",x.n?pr(x.probMoy,0):"–"]],x.n?pr(x.taux,0):"–",x.ic?"intervalle "+f(x.ic.lo*100,0)+"–"+f(x.ic.hi*100,0)+" %":"aucun résultat"))});
-  d.appendChild(t);cl.appendChild(d);o.appendChild(cl);
-  var cf=el("div","card");cf.appendChild(el("h2","","Réussite selon l’état des cotes"));var dcf=el("details");dcf.appendChild(el("summary","","Pourquoi ces catégories"));dcf.appendChild(el("div","note","Ne mélange pas ces catégories pour juger la fiabilité des pronostics."));
+  d.appendChild(t);cl.appendChild(d);adv.appendChild(cl);
+  var cf=el("div","sub");cf.appendChild(el("h2","","Réussite selon l’état des cotes"));var dcf=el("details");dcf.appendChild(el("summary","","Pourquoi ces catégories"));dcf.appendChild(el("div","note","Ne mélange pas ces catégories pour juger la fiabilité des pronostics."));
   var GR=[["Tous les pronostics",function(r){return true}],["Cotes actuelles (12 h ou moins)",function(r){return r.fc==="a"}],["Cotes anciennes, périmées ou d’âge inconnu",function(r){return r.fc==="n"||r.fc==="p"||r.fc==="i"}],["Enregistrés avant ce suivi (statut non renseigné)",function(r){return !r.fc}]];
   var tc=el("div","sg");
   GR.forEach(function(gr){var sub=R.filter(gr[1]);if(!sub.length&&gr[0].indexOf("Cotes anciennes")===0)return;var bb=bilan(sub.map(function(r){return {niveau:NIVL[r.nv],pick:r.pick,p:r.p,res:res[r.id]?res[r.id].k:null}})).parNiveau.tous,ic2=bb.ic?"intervalle "+f(bb.ic.lo*100,0)+"–"+f(bb.ic.hi*100,0)+" %":"";
     tc.appendChild(statCard(gr[0],[["Générés",String(sub.length)],["Terminés",String(bb.n)],["Justes",String(bb.ok)]],bb.n?pr(bb.taux,0):"–",bb.n?ic2:"aucun résultat"))});
-  cf.appendChild(tc);if(nf.n+nf.p+nf.i)dcf.appendChild(el("div","note","Cotes anciennes, périmées ou d’âge inconnu, détail : anciennes "+nf.n+", périmées "+nf.p+", d’âge inconnu "+nf.i+" pronostic(s) générés. Peu de résultats = aucune conclusion : l’intervalle est large."));cf.appendChild(dcf);o.appendChild(cf);
+  cf.appendChild(tc);if(nf.n+nf.p+nf.i)dcf.appendChild(el("div","note","Cotes anciennes, périmées ou d’âge inconnu, détail : anciennes "+nf.n+", périmées "+nf.p+", d’âge inconnu "+nf.i+" pronostic(s) générés. Peu de résultats = aucune conclusion : l’intervalle est large."));cf.appendChild(dcf);adv.appendChild(cf);o.appendChild(adv);
   var L=el("div","card");
   var HF=st("pl_hf");if(HF!=="g"&&HF!=="p"&&HF!=="a")HF="t";
   function cat(r){var rs=res[r.id];return rs?(rs.k===r.pick?"g":"p"):"a"}
