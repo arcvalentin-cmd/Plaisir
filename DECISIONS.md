@@ -56,3 +56,4 @@ Le plus récent en haut. Chaque décision est datée. Une règle n'est jamais ch
 ## 30/12/2026
 
 - En-tête allégé (affichage seul) : bouton « Collecter les cotes… » déplacé dans l’onglet Aide ; ligne d’état sur une ligne (« À jour · cotes de HH:MM », détails au toucher, bouton ↻) ; filtres et compteurs fusionnés en une rangée (Tous / Élevée / Modérée / Faible, filtre exact) ; badge « fiabilité provisoire » remplacé par une mention sous le compteur jusqu’à 200 matchs. Aucun calcul, seuil ni pronostic modifié.
+- Carte du match allégée (affichage seul) : « Cote à jouer » en grand (autres cotes en petit), rappel « vérifie la cote » seulement si elle a plus de 3 h ou n’st plus actuelle ; tuiles des 3 cotes, note The Odds API, écart à la cote juste et âge des cotes rangés dans « Détails ».

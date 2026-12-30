@@ -248,6 +248,16 @@ button.o{color:var(--gold);border:1px solid rgba(226,182,79,.45);background:tran
 .sum.fil2 .f b{color:var(--ko)}
 .cpt small{white-space:nowrap}
 .note.vide{margin:6px 2px 14px}
+.caj{margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(226,182,79,.35);background:rgba(226,182,79,.06)}
+.caj .cajh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.caj .cajv{display:flex;align-items:baseline;gap:8px}
+.caj .cajv b{font:600 1.5rem var(--sans);color:var(--gold)}
+.caj .cajv span{font-size:.8rem;color:var(--mut)}
+.caj .cajn{font-size:.78rem;color:var(--mut)}
+.caj .caja{margin-top:6px;font-size:.72rem;color:var(--dim)}
+.caj .cajw{margin-top:8px;font-size:.74rem;color:var(--gold)}
+.pc details .odds{margin-top:8px}
+.pc details .foot{margin-top:10px}
 </style>
 </head>
 <body>
@@ -464,10 +474,10 @@ function cartePronos(p,reduire){
   var pb=el("div"),sh=el("div","segh");sh.appendChild(el("b","","Probabilités du marché"));sh.appendChild(el("span","",p.ref==="pinnacle"?"Pinnacle, marge retirée":"moyenne des bookmakers français, marge retirée"));pb.appendChild(sh);
   var sg=el("div","seg");sg.setAttribute("role","img");sg.setAttribute("aria-label","Probabilités : 1 "+pr(p.p.H,0)+", nul "+pr(p.p.D,0)+", 2 "+pr(p.p.A,0));
   ["H","D","A"].forEach(function(k){var x=el("div",k===p.pick?"k":"",codeIssue(k)+" · "+pr(p.p[k],0));x.style.flexGrow=String(Math.max(p.p[k],.001));sg.appendChild(x)});pb.appendChild(sg);c.appendChild(pb);
-  c.appendChild(tuilesCotes(p));
+  c.appendChild(coteAJouer(p));
   var ft=el("div","foot"),e=el("span","e","Écart estimé à la cote juste");e.appendChild(el("b","",cout==null?"– (non coté chez Betclic / Winamax)":(cout>=0?"− ":"+ ")+pr(Math.abs(cout),1)));ft.appendChild(e);
-  ft.appendChild(el("div","fr "+FR.n,FR.age==null?"Âge des cotes inconnu : ne pas considérer comme actuel.":"Cotes relevées il y a "+agePrecis(FR.age)+" · "+(FR.n==="actuelle"?"actuelles":(FR.n==="ancienne"?"anciennes : vérifie la cote chez le bookmaker":"PÉRIMÉES : avis non actualisé"))));c.appendChild(ft);
-  var d=el("details");d.appendChild(el("summary","","Détails"));
+  ft.appendChild(el("div","fr "+FR.n,FR.age==null?"Âge des cotes inconnu : ne pas considérer comme actuel.":"Cotes relevées il y a "+agePrecis(FR.age)+" · "+(FR.n==="actuelle"?"actuelles":(FR.n==="ancienne"?"anciennes : vérifie la cote chez le bookmaker":"PÉRIMÉES : avis non actualisé"))));
+  var d=el("details");d.appendChild(el("summary","","Détails"));d.appendChild(tuilesCotes(p));d.appendChild(ft);
   var cxb=blocContexte(p);if(cxb)d.appendChild(cxb);
   if(p.initial&&(p.initial.pick!==p.pick||NIVL[p.initial.nv]!==p.niveau))d.appendChild(el("div","note","Avis initial publié il y a "+ago(p.initial.t)+" : "+pickLabel(p.initial.pick,p.home,p.away)+" ("+NIVL[p.initial.nv]+"). C’est lui qui compte dans l’historique."));
   else if(p.initial)d.appendChild(el("div","rec ok","✓ Enregistré dans l’historique il y a "+ago(p.initial.t)+"."));
@@ -487,6 +497,17 @@ function cartePronos(p,reduire){
   c.appendChild(d);
   if(reduire){var rb=el("button","red","Réduire");rb.onclick=function(){delete OPEN[cleP(p)];render()};c.appendChild(rb)}
   c.style.marginTop="8px";return c}
+// 30/12/2026 : la cote du pronostic en grand, les deux autres en petit ; rappel de vérification seulement quand la cote date (affichage seul)
+var VERIF_COTE_MS=3*3600000;
+function ageVu(p,k){var j=p.jouable&&p.jouable[k],t=j&&j.vu!=null?(typeof j.vu==="number"?j.vu:Date.parse(j.vu)):NaN;return isFinite(t)?Math.max(0,Date.now()-t):null}
+function coteAJouer(p){var w=el("div","caj"),b=cj(p,p.pick),FR=fraich(p);
+  var h=el("div","cajh");h.appendChild(el("span","lab","Cote à jouer"));
+  if(b){var v=el("div","cajv");v.appendChild(el("b","",f(b.o,2)));v.appendChild(el("span","","chez "+b.bk));h.appendChild(v)}else h.appendChild(el("span","cajn","non coté chez Betclic / Winamax"));
+  w.appendChild(h);
+  var au=[];["H","D","A"].forEach(function(k){if(k===p.pick)return;var x=cj(p,k);au.push((k==="D"?"Nul":(k==="H"?p.home:p.away))+" "+(x?f(x.o,2):"–"))});w.appendChild(el("div","caja","Autres : "+au.join(" · ")));
+  var a=b?ageVu(p,p.pick):null,ref=a!=null?a:FR.age;
+  if(b&&(FR.n!=="actuelle"||ref==null||ref>=VERIF_COTE_MS))w.appendChild(el("div","cajw",FR.n==="périmée"?"Cote périmée : avis non actualisé, ne pas jouer sans vérifier.":"Cote relevée il y a "+(ref!=null?agePrecis(ref):"un moment")+" : vérifie-la chez "+b.bk+" avant de parier."));
+  return w}
 function tuilesCotes(p){
   var w=el("div","odds");
   [["H",p.home],["D","Nul"],["A",p.away]].forEach(function(z){
