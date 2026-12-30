@@ -232,11 +232,27 @@ button.o{color:var(--gold);border:1px solid rgba(226,182,79,.45);background:tran
 .stat{border-radius:16px}.hero{border-radius:20px}
 .hp{padding:12px 0}.hp .ib,.hpd summary .ib{border-radius:12px}
 @media (max-width:360px){.chips:not(.fil){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 30/12/2026 : en-tête allégé (ligne d’état compacte, filtres et compteurs fusionnés) — affichage seulement */
+.maj{padding:2px 4px 2px 12px}
+.maj details.majd{margin:0;flex:1;min-width:0}
+.maj details.majd summary{list-style:none;gap:8px}
+.maj details.majd summary::-webkit-details-marker{display:none}
+.maj .pt{font-size:.6rem}
+.maj button.ico{width:44px;padding:0;justify-content:center;border-color:transparent}
+.coll .cn{font-size:.72rem;color:var(--mut);margin:0 2px 6px}
+.sum.fil2{margin:0 0 12px;overflow:hidden}
+.sum.fil2 button{flex:1 1 0;width:auto;margin:0;min-height:52px;padding:7px 4px;border:0;border-left:1px solid var(--line);border-radius:0;background:none;color:var(--tx);font:inherit;text-align:center}
+.sum.fil2 button:first-child{border-left:0}
+.sum.fil2 button.on{background:var(--card2);box-shadow:inset 0 -2px 0 var(--gold)}
+.sum.fil2 button span{display:block}
+.sum.fil2 .f b{color:var(--ko)}
+.cpt small{white-space:nowrap}
+.note.vide{margin:6px 2px 14px}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" role="img" aria-label="Pronos IA"><rect x="1" y="1" width="46" height="46" rx="13" fill="#0f1a2e" stroke="rgba(226,182,79,.35)" stroke-width="1.5"/><path d="M26.67 10.26A14 14 0 0 1 26.67 37.74" stroke="#e2b64f" stroke-width="3" stroke-linecap="round"/><path d="M21.33 37.74A14 14 0 0 1 10.26 26.67" stroke="rgba(238,233,221,.4)" stroke-width="3" stroke-linecap="round"/><path d="M10.26 21.33A14 14 0 0 1 21.33 10.26" stroke="rgba(238,233,221,.4)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="7.5" stroke="#eee9dd" stroke-width="2.2"/><circle cx="24" cy="24" r="2.8" fill="#e2b64f"/></svg><div class="wmc"><div class="wm"><b>Pronos</b><i>IA</i></div><span class="chip">fiabilité provisoire</span></div></div><div class="cpt" id="cpt" role="img" aria-label="Compteur des matchs terminés"></div></header>
+<header class="top"><div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" role="img" aria-label="Pronos IA"><rect x="1" y="1" width="46" height="46" rx="13" fill="#0f1a2e" stroke="rgba(226,182,79,.35)" stroke-width="1.5"/><path d="M26.67 10.26A14 14 0 0 1 26.67 37.74" stroke="#e2b64f" stroke-width="3" stroke-linecap="round"/><path d="M21.33 37.74A14 14 0 0 1 10.26 26.67" stroke="rgba(238,233,221,.4)" stroke-width="3" stroke-linecap="round"/><path d="M10.26 21.33A14 14 0 0 1 21.33 10.26" stroke="rgba(238,233,221,.4)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="7.5" stroke="#eee9dd" stroke-width="2.2"/><circle cx="24" cy="24" r="2.8" fill="#e2b64f"/></svg><div class="wmc"><div class="wm"><b>Pronos</b><i>IA</i></div></div></div><div class="cpt" id="cpt" role="img" aria-label="Compteur des matchs terminés"></div></header>
 <div class="maj" id="maj"></div>
 <div class="coll" id="coll"></div>
 <div class="nav" id="nav"></div>
@@ -311,10 +327,10 @@ function nav(){var n=$("nav");n.innerHTML="";[["pronos","Pronostics","target"],[
 function collecte(){var u=DATA.up&&DATA.up.upcoming||[],mx=0,mn=0;u.forEach(function(p){if(p.st>0){if(p.st>mx)mx=p.st;if(!mn||p.st<mn)mn=p.st}});if(!mx)return null;var F=DATA.up.fraich||{actuelle:43200000,limite:108000000},a=Date.now()-mn,z=Date.now()-mx;return {age:a,recent:z,n:a<=F.actuelle?"actuelle":(a<=F.limite?"ancienne":"périmée")}}
 var COLL={etat:"repos",msg:"",prog:""};
 async function apiPost(path){var r=await fetch(RELAY+path,{method:"POST",cache:"no-store",headers:{"X-Token":st("pl_tok")||""}});if(r.status===401){var e=new Error("code d’accès refusé");e.code=401;throw e}var j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error("relais : "+r.status);if(j.error&&!j.refus)throw new Error(j.error);return j}
-function collLigne(){var c=$("coll");if(!c)return;c.innerHTML="";if(!DATA.loaded||DATA.err)return;
+function collLigne(){var c=$("coll");if(!c)return;c.innerHTML="";if(TAB!=="aide"){c.style.display="none";return}c.style.display="";if(!DATA.loaded||DATA.err)return;
   if(COLL.etat==="confirm"){var p=el("div","cp");p.appendChild(el("p","","Lancer une collecte des cotes maintenant ? Elle coûte de 0 à 8 crédits Odds API selon les compétitions qui ont des matchs (championnats et coupes). Limites : 30 min entre deux collectes, 3 par jour. Les pronostics déjà enregistrés ne sont jamais modifiés."));var r=el("div","cb"),ok=el("button","","Lancer la collecte");ok.onclick=lancerCollecte;var no=el("button","sec","Annuler");no.onclick=function(){COLL.etat="repos";collLigne()};r.appendChild(ok);r.appendChild(no);p.appendChild(r);c.appendChild(p);return}
   if(COLL.etat==="cours"){c.appendChild(el("div","cp",COLL.prog||"Collecte en cours…"));return}
-  var r2=el("div","cb"),b=el("button","disc","Collecter les cotes…");b.onclick=function(){COLL.etat="confirm";COLL.msg="";collLigne()};r2.appendChild(b);c.appendChild(r2);
+  c.appendChild(el("div","cn","Collecte manuelle des cotes (la collecte automatique a lieu vers 7 h et 19 h) :"));var r2=el("div","cb"),b=el("button","disc","Collecter les cotes…");b.onclick=function(){COLL.etat="confirm";COLL.msg="";collLigne()};r2.appendChild(b);c.appendChild(r2);
   if(COLL.msg){var n=el("div","cn "+(COLL.cls||""),COLL.msg);c.appendChild(n)}}
 async function lancerCollecte(){COLL.etat="cours";COLL.prog="Démarrage…";collLigne();var bad=[],n=0;
   try{var d=await apiPost("/api/pronos/actualiser?etape=debut");
@@ -326,13 +342,15 @@ async function lancerCollecte(){COLL.etat="cours";COLL.prog="Démarrage…";coll
     COLL.cls=bad.length?"ko":"okc";COLL.msg="Collecte terminée à "+new Date().toLocaleTimeString("fr-FR")+" : "+n+" ligue(s) analysée(s), "+(f.enregistres||0)+" nouveau(x) pronostic(s) enregistré(s)."+(bad.length?" Problème : "+bad.join(" ; ")+".":"")+(d.restantes_aujourdhui!=null?" Il reste "+d.restantes_aujourdhui+" collecte(s) manuelle(s) aujourd’hui.":"")}
   catch(e){COLL.cls="ko";COLL.msg="Collecte interrompue : "+e.message}
   COLL.etat="repos";await charger()}
-function majLigne(){var m=$("maj");m.innerHTML="";if(!DATA.loaded)return;var tx=el("div","majtx"),co=collecte(),vf=DATA.up&&DATA.up.verif;
-  var court=co?"Cotes relevées il y a "+agePrecis(co.age)+(co.n==="actuelle"?"":(co.n==="ancienne"?" · anciennes":" · PÉRIMÉES")):"Aucun match à venir dans les 72 h";if(vf)court+=" · relais vérifié il y a "+agePrecis(Date.now()-vf);
-  tx.appendChild(el("div","col "+(co?co.n:"vide"),court));
-  var dt=el("details","majd");dt.appendChild(el("summary","","Détails"));dt.appendChild(el("div","verif",Date.now()-DATA.loaded<120000?"Page actualisée à "+new Date(DATA.loaded).toLocaleTimeString("fr-FR"):"Page actualisée il y a "+ago(DATA.loaded)));
-  if(co)dt.appendChild(el("div","verif",co.age-co.recent>3600000?"Collecte des cotes : de il y a "+agePrecis(co.recent)+" (la plus récente) à il y a "+agePrecis(co.age)+" (la plus ancienne)":"Dernière collecte des cotes : il y a "+agePrecis(co.age)));
-  if(vf)dt.appendChild(el("div","verif","Le relais contrôle toutes les 15 min, même sans nouveau relevé de cotes."));tx.appendChild(dt);
-  m.appendChild(tx);var b=el("button");b.appendChild(ic("refresh",15));b.appendChild(document.createTextNode("Actualiser"));b.onclick=charger;m.appendChild(b)}
+function heureCollecte(age){var d=new Date(Date.now()-age),n=new Date(Date.now()),h=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),j0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  return d.getTime()>=j0?h:(d.getTime()>=j0-864e5?"hier "+h:d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" "+h)}
+function majLigne(){var m=$("maj");m.innerHTML="";if(!DATA.loaded)return;var co=collecte(),vf=DATA.up&&DATA.up.verif;
+  var etat=co?(co.n==="actuelle"?"À jour":(co.n==="ancienne"?"Cotes anciennes":"Cotes PÉRIMÉES"))+" · cotes de "+heureCollecte(co.age):"Aucun match à venir dans les 72 h";
+  var dt=el("details","majd"),sm=el("summary","col "+(co?co.n:"vide"));sm.appendChild(el("span","pt","●"));sm.appendChild(document.createTextNode(etat));dt.appendChild(sm);
+  dt.appendChild(el("div","verif",Date.now()-DATA.loaded<120000?"Page actualisée à "+new Date(DATA.loaded).toLocaleTimeString("fr-FR"):"Page actualisée il y a "+ago(DATA.loaded)));
+  if(co)dt.appendChild(el("div","verif",co.age-co.recent>3600000?"Collecte des cotes : de il y a "+agePrecis(co.recent)+" (la plus récente) à il y a "+agePrecis(co.age)+" (la plus ancienne)":"Dernière collecte des cotes : il y a "+agePrecis(co.age)+" (automatique vers 7 h et 19 h)"));
+  if(vf)dt.appendChild(el("div","verif","Relais vérifié il y a "+agePrecis(Date.now()-vf)+" : il contrôle toutes les 15 min, même sans nouveau relevé de cotes."));
+  m.appendChild(dt);var b=el("button","ico");b.appendChild(ic("refresh",17));b.setAttribute("aria-label","Actualiser");b.title="Actualiser";b.onclick=charger;m.appendChild(b)}
 function render(){nav();majLigne();collLigne();compteurEntete();var o=$("out");o.innerHTML="";if(LASTTAB!==TAB){LASTTAB=TAB;o.style.animation="none";void o.offsetWidth;o.style.animation=""}
   if(DATA.err){var c=el("div","card");c.appendChild(el("h2","",DATA.err.code===401?"Code d’accès requis":"Impossible de joindre le relais"));
     c.appendChild(el("div","note",DATA.err.code===401?"Entre le code d’accès Pronos IA (un code distinct de celui de Foot Analyst, qui ne donne accès qu’à la lecture des pronostics). Il reste uniquement sur ton iPhone.":String(DATA.err.message)));
@@ -344,9 +362,9 @@ function render(){nav();majLigne();collLigne();compteurEntete();var o=$("out");o
 function bandeauProvisoire(o){}
 var OBJECTIF_OBS=200; // objectif de l’observation : matchs terminés avant d’examiner les résultats
 function compteurEntete(){var c=$("cpt");if(!c)return;var b=DATA.loaded&&!DATA.err?bilanHisto():null,n=b?b.B.parNiveau.tous.n:null,C=65.97,v=n==null?0:Math.min(n,OBJECTIF_OBS)/OBJECTIF_OBS;
-  c.setAttribute("aria-label",n==null?"Compteur des matchs terminés indisponible":"Objectif de l’observation : "+n+" matchs terminés sur "+OBJECTIF_OBS);
+  c.setAttribute("aria-label",n==null?"Compteur des matchs terminés indisponible":"Objectif de l’observation : "+n+" matchs terminés sur "+OBJECTIF_OBS+(n<OBJECTIF_OBS?", fiabilité provisoire":""));
   c.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.5" fill="none" stroke="rgba(238,233,221,.12)" stroke-width="3"/><circle cx="13" cy="13" r="10.5" fill="none" stroke="#e2b64f" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(C*v).toFixed(2)+' '+C+'" transform="rotate(-90 13 13)"/></svg>';
-  var t=el("span","ct");t.appendChild(el("b","",n==null?"–":String(n)));t.appendChild(el("i","","/"+OBJECTIF_OBS));var w=el("span","cw");w.appendChild(t);w.appendChild(el("small","",n==null?"indisponible":"terminés"));c.appendChild(w)}
+  var t=el("span","ct");t.appendChild(el("b","",n==null?"–":String(n)));t.appendChild(el("i","","/"+OBJECTIF_OBS));var w=el("span","cw");w.appendChild(t);w.appendChild(el("small","",n==null?"indisponible":(n<OBJECTIF_OBS?"terminés · provisoire":"terminés")));c.appendChild(w)}
 
 function toks(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w&&!/^\d+$/.test(w)})}
 function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
@@ -360,7 +378,7 @@ function matchLine(h,a,cls){var d=el("div","ml"+(cls?" "+cls:""));[[h,0],[a,1]].
 function jourLabel(iso){var d=new Date(iso),n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),b=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),k=Math.round((b-a)/864e5);return k===0?"Aujourd’hui":(k===1?"Demain":(k===2?"Après-demain":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})))}
 function heure(iso){return new Date(iso).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 var NIVR={"faible":0,"modérée":1,"élevée":2};
-function filtre(){var v=st("pl_filtre");return v==="elevee"||v==="moderee"?v:"tous"}
+function filtre(){var v=st("pl_filtre");return v==="elevee"||v==="moderee"||v==="faible"?v:"tous"}
 var ICN={/* bibliothèque v2 : grille 24, trait 1,75, extrémités arrondies */
 target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
 chart:'<path d="M3.8 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.8 4.5V8h3.5"/><path d="M12 8v4.2l2.8 1.8"/>',
@@ -395,22 +413,25 @@ var JOUR=null;
 function pickCourt(p){return p.pick==="H"?p.home:(p.pick==="A"?p.away:"Match nul")}
 function vuePronos(o){
   var U=DATA.up.upcoming;
-  if(!U.length){var c=el("div","card");c.appendChild(el("h2","","Aucun match analysé pour le moment"));c.appendChild(el("div","note","Aucun match des compétitions suivies (Ligue 1, Premier League, Liga, Serie A, Bundesliga, Ligue des champions, et en information Copa del Rey, EFL Cup, Coppa Italia, Coupe de France, DFB-Pokal) dans les 72 prochaines heures. Les prochains matchs apparaîtront ici dès que leurs cotes auront été collectées (collecte automatique vers 7 h et 19 h, ou avec le bouton « Collecter les cotes maintenant »)."));o.appendChild(c);return}
-  var bar=el("div","chips fil");[["tous","Tous"],["moderee","Modérée +"],["elevee","Élevée"]].forEach(function(z){var b=el("button",filtre()===z[0]?"on":"");b.setAttribute("aria-pressed",filtre()===z[0]?"true":"false");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(z[0]==="tous"?ICN.filtres:'<path d="M6 18v-3"/><path d="M12 18v-7"/><path d="M18 18V7"/>')+'</svg>';b.appendChild(document.createTextNode(z[1]));b.onclick=function(){st("pl_filtre",z[0]);render()};bar.appendChild(b)});
-  var min=filtre()==="elevee"?2:(filtre()==="moderee"?1:0);
-  var bons=U.filter(function(p){return fraich(p).n!=="périmée"}),vieux=U.filter(function(p){return fraich(p).n==="périmée"}),vus=bons.filter(function(p){return NIVR[p.niveau]>=min});
+  if(!U.length){var c=el("div","card");c.appendChild(el("h2","","Aucun match analysé pour le moment"));c.appendChild(el("div","note","Aucun match des compétitions suivies (Ligue 1, Premier League, Liga, Serie A, Bundesliga, Ligue des champions, et en information Copa del Rey, EFL Cup, Coppa Italia, Coupe de France, DFB-Pokal) dans les 72 prochaines heures. Les prochains matchs apparaîtront ici dès que leurs cotes auront été collectées (collecte automatique vers 7 h et 19 h, ou avec le bouton « Collecter les cotes… » de l’onglet Aide)."));o.appendChild(c);return}
+  var F=filtre(),NIVF={elevee:"élevée",moderee:"modérée",faible:"faible"};
+  var bons=U.filter(function(p){return fraich(p).n!=="périmée"}),vieux=U.filter(function(p){return fraich(p).n==="périmée"});
   if(!bons.length){o.appendChild(el("div","banner","Aucune proposition actuelle : les cotes des matchs ci-dessous ont plus de "+Math.round(DATA.up.fraich.limite/3600000)+" h. Elles seront renouvelées à la prochaine analyse du relais."))}
-  var jours=[],gj={};vus.forEach(function(p){var j=jourLabel(p.ko);if(!gj[j]){gj[j]=[];jours.push(j)}gj[j].push(p)});
+  var jours=[],gj={};bons.forEach(function(p){var j=jourLabel(p.ko);if(!gj[j]){gj[j]=[];jours.push(j)}gj[j].push(p)});
   if(jours.length){if(jours.indexOf(JOUR)<0)JOUR=jours[0];
-    var dj=el("div","days");jours.forEach(function(j){var b=el("button",j===JOUR?"on":"");b.appendChild(el("span","",jourCourt(gj[j][0].ko)));b.appendChild(el("small","",gj[j].length+" match"+(gj[j].length>1?"s":"")));b.onclick=function(){JOUR=j;render()};dj.appendChild(b)});o.appendChild(dj)}
-  o.appendChild(bar);
-  if(jours.length){var L=gj[JOUR],top=L[0],cn={"élevée":0,"modérée":0,"faible":0};L.forEach(function(p){if(p.p[p.pick]>top.p[top.pick])top=p;cn[p.niveau]++});
-    var sm=el("div","sum");[["",L.length,"pronostic"+(L.length>1?"s":"")],["e",cn["élevée"],"élevée"],["m",cn["modérée"],"modérée"],["",cn["faible"],"faible"]].forEach(function(z){var x=el("div",z[0]);x.appendChild(el("b","",String(z[1])));x.appendChild(el("span","",z[2]));sm.appendChild(x)});o.appendChild(sm);
+    var dj=el("div","days");jours.forEach(function(j){var b=el("button",j===JOUR?"on":"");b.appendChild(el("span","",jourCourt(gj[j][0].ko)));b.appendChild(el("small","",gj[j].length+" match"+(gj[j].length>1?"s":"")));b.onclick=function(){JOUR=j;render()};dj.appendChild(b)});o.appendChild(dj);
+    // une seule rangée : chaque case compte les pronostics du jour et sert de filtre
+    var L=gj[JOUR],cn={"élevée":0,"modérée":0,"faible":0};L.forEach(function(p){cn[p.niveau]++});
+    var sm=el("div","sum fil2");sm.setAttribute("role","group");sm.setAttribute("aria-label","Filtrer par fiabilité");
+    [["tous","",L.length,"tous"],["elevee","e",cn["élevée"],"élevée"],["moderee","m",cn["modérée"],"modérée"],["faible","f",cn["faible"],"faible"]].forEach(function(z){var x=el("button",z[1]+(F===z[0]?" on":""));x.setAttribute("aria-pressed",F===z[0]?"true":"false");x.appendChild(el("b","",String(z[2])));x.appendChild(el("span","",z[3]));x.onclick=function(){st("pl_filtre",z[0]);render()};sm.appendChild(x)});o.appendChild(sm);
+    var V=F==="tous"?L:L.filter(function(p){return p.niveau===NIVF[F]});
     o.appendChild(el("div","jour",JOUR));o.lastChild.appendChild(el("span","cj","le plus probable d’abord"));
-    o.appendChild(cartePronos(top));
-    L.forEach(function(p){if(p===top)return;o.appendChild(OPEN[cleP(p)]?cartePronos(p,true):lignePronos(p))})}
+    if(!V.length)o.appendChild(el("div","note vide","Aucun pronostic de fiabilité "+NIVF[F]+" ce jour-là."));
+    else{var top=V[0];V.forEach(function(p){if(p.p[p.pick]>top.p[top.pick])top=p});
+      o.appendChild(cartePronos(top));
+      V.forEach(function(p){if(p===top)return;o.appendChild(OPEN[cleP(p)]?cartePronos(p,true):lignePronos(p))})}}
   var SC=DATA.up.sansCotes||[];if(SC.length){var sc=el("div","card");sc.appendChild(el("h2","","Matchs sans pronostic ("+SC.length+")"));sc.appendChild(el("div","note","Matchs de coupe listés par The Odds API, mais sans cotes françaises complètes à ce stade : aucun pronostic ne peut être calculé. Ils seront analysés dès que les cotes arrivent."));SC.forEach(function(x){var r=el("div","dgl");r.appendChild(el("b","",x.h+" – "+x.a));r.appendChild(el("span","",x.lg+" · "+hf(x.ko)+" · cotes reçues de : "+((x.bk&&x.bk.length)?x.bk.join(", "):"aucun bookmaker")));sc.appendChild(r)});o.appendChild(sc)}
-  if(bons.length&&!vus.length)o.appendChild(el("div","note","Aucun match à ce niveau parmi les "+bons.length+" analysés. Change le filtre ci-dessus."));
+
   if(vieux.length){var d=el("details","card");d.appendChild(el("summary","","Avis non actualisés ("+vieux.length+") : cotes de plus de 30 h : pas des propositions, mais enregistrés dans l’historique avec ce statut"));vieux.forEach(function(p){var w=cartePronos(p);w.style.marginTop="10px";d.appendChild(w)});o.appendChild(d)}}
 function rangTxt(n){return n===1?"1er":n+"e"}
 function pl(n,s,p){return n+" "+(n>1?p:s)}

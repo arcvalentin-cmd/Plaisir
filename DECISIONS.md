@@ -52,3 +52,7 @@ Le plus récent en haut. Chaque décision est datée. Une règle n'est jamais ch
 ## 27/12/2026
 
 - Objectif de l’observation porté de 100 à **200** matchs terminés (compteur d’en-tête et jauge de l’Historique), conformément à la décision de poursuivre l’observation 1N2 jusqu’à 200 avant tout examen. Aucun seuil ni calcul modifié.
+
+## 30/12/2026
+
+- En-tête allégé (affichage seul) : bouton « Collecter les cotes… » déplacé dans l’onglet Aide ; ligne d’état sur une ligne (« À jour · cotes de HH:MM », détails au toucher, bouton ↻) ; filtres et compteurs fusionnés en une rangée (Tous / Élevée / Modérée / Faible, filtre exact) ; badge « fiabilité provisoire » remplacé par une mention sous le compteur jusqu’à 200 matchs. Aucun calcul, seuil ni pronostic modifié.
